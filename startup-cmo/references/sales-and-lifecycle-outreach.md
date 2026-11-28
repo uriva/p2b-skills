@@ -28,14 +28,19 @@ Lifecycle messages should feel like a helpful note from a thoughtful founder, ne
 
 ## Closing the Loop on Every Paid Conversion
 
-When a user converts to a paid plan (especially in early-stage SaaS where every customer teaches you something):
+Every new paid conversion must trigger a **conversion analysis + reproduction review** (especially in early-stage SaaS where each customer reveals a repeatable wedge):
 
-1. Reconstruct their full timeline from first touch to payment:
-   - Acquisition source & landing page (`ref`, `utm`, organic vs. social vs. referral).
-   - Time to activation and active days before upgrading.
-   - Core use case / workflow that created real pull.
-   - Any friction along the way (paywall hits, cancelled checkouts, referral checks, NPS score).
-2. Share a 5-line breakdown with the founder highlighting **what actually drove the sale** and which acquisition channel or product habit to double down on.
+1. **Reconstruct the full timeline & buyer profile** from first touch to payment:
+   - Acquisition source & entry page (`ref`, `utm`, ad campaign/keyword, organic search, marketplace template, social, or referral).
+   - Buyer profile & context (geography, language, business/use case, integration stack).
+   - Activation & retention path (time to first value, active days before upgrading, core workflow that created real pull).
+   - Friction along the way (paywall hits, trial expiry timing, cancelled checkouts, support questions, NPS score).
+2. **Check for cohort patterns across recent conversions:** Compare the new customer against the last 3–10 paid conversions to spot recurring clusters (shared geo/language, vertical, use case, trigger event, or channel).
+3. **Explicitly evaluate ways to reproduce the conversion:** Brainstorm and rank concrete, testable plays to win more lookalike customers:
+   - **Acquisition:** Double down on the winning channel/search intent, ship localized landing pages/SEO/templates for the converting geo or use case, or test targeted outreach/communities where lookalike buyers gather.
+   - **Activation & conversion:** Replicate the exact onboarding path, docs/FAQ answers, or trial-to-paid trigger that worked, and check active/expired trials matching the same profile.
+   - **Unit economics check:** Verify whether the acquisition path is profitable at current LTV before scaling paid spend; if paid CAC exceeds LTV, extract the winning intent/geo/use case into $0-CAC organic, template, or ecosystem plays.
+4. **Log and act:** Record the conversion trace and top reproduction lever in the CMO ledger, share a crisp breakdown with the founder highlighting **what drove the sale and how to reproduce it**, and either execute the highest-leverage reproduction move or raise it under **Decisions** / **Idea / direction**.
 
 ## Founder-Led Sales Posture
 
