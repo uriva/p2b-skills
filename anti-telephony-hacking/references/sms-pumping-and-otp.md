@@ -27,9 +27,10 @@ Run cheap local checks first, then pricing checks, then global circuit breakers 
    - Resolve the carrier's current per-segment SMS price for the destination prefix/country (cache lookups for 24h; never cache transient API errors).
    - Reject any destination whose price exceeds your free-tier ceiling (e.g., $0.25–$0.30/segment) OR when pricing cannot be resolved.
    - Direct blocked regions to free inbound verification instead of silently failing.
-5. **Global circuit breaker (hourly + daily):**
-   - Cap total outbound verification SMS across the entire platform (e.g., 15–30/hour for small/medium apps, tuned to ~3–5x legitimate peak traffic).
-   - Even if an attacker solves CAPTCHAs and creates 500 accounts across 500 IPs, worst-case hourly loss stays strictly bounded.
+5. **Global circuit breaker (hourly + daily) — run LAST before calling the carrier:**
+   - Cap total outbound verification SMS across the entire platform (e.g., 15/hour, 40/day for small/medium apps, tuned to ~3–5x legitimate peak traffic).
+   - Always run steps 1–4 (eligibility, per-actor limits, destination price cap) **before** incrementing the global bucket so a single attacker spraying blocked high-cost numbers cannot exhaust the global quota and DoS legitimate users in cheap corridors.
+   - Even if an attacker solves CAPTCHAs and creates hundreds of accounts across rotating IPs, worst-case hourly loss stays strictly bounded.
 
 ## Prefer Inbound Verification Over Outbound SMS
 
@@ -43,14 +44,18 @@ Outbound SMS OTP puts you on the wrong side of telecom economics: every untruste
 
 ## Carrier-Level Defense in Depth
 
-Application guardrails should be backed by carrier console settings:
-- Enable **Geo Permissions** to allow only countries you legitimately serve (disable unused high-AIT-risk prefixes by default).
-- Enable carrier **Fraud Guard / AIT Protection** (e.g., Twilio Verify Fraud Guard) as a second layer.
-- Configure carrier **billing anomaly / balance threshold alerts** independent of application telemetry.
+Application guardrails must be backed by carrier console settings across **every** Verify/OTP service on the account:
+- **Set Fraud Guard / AIT Protection to Max Protection:** Default/Standard protection regularly misses sustained multi-country bursts across rotating prefixes. Enable **Max Protection** on every service sharing the account.
+- **Disable unused Verify channels:** Carrier Verify services frequently default **Voice** to `Allow all traffic` worldwide even when your app only sends SMS — disable Voice globally across all regions. Also disable unconfigured channels (such as unlinked WhatsApp/Email) that can cause console settings saves to fail silently or block updates.
+- **Lock down Verify Geo Permissions:** Disable unused high-risk / high-cost regions and prefixes (including every carrier-flagged "High Risk" corridor) while keeping active user regions under Fraud Guard monitoring.
+- **Audit all sibling apps and CI tests sharing the account:** Multiple apps often share one carrier account SID or Verify Service SID. Hardening only one repo leaves every sibling endpoint exposed on the same balance. Also verify tests inject/mock carrier calls so CI runs never leak real verification SMS charges.
+- **Configure billing anomaly alerts** independent of application telemetry.
 
-## Incident Containment Runbook (Active Pumping)
+## Incident Containment & Recovery Runbook (Active Pumping)
 
-1. Identify the offending actor (`userId`, IP, destination prefix) from provider attempts and application telemetry.
-2. Immediately stop the bleed: disable/exhaust the offending user record (without deleting it, so identifiers remain claimed) and/or temporarily disable the targeted country prefix in carrier Geo Permissions.
-3. Audit why the request reached the carrier (missing per-user cap? guest allowed? missing price cap? unauthenticated route?).
-4. Write a behavioral regression test reproducing the exact attack pattern (rotating IPs + sequential high-cost numbers) against the real handler and verify zero carrier calls are made after the fix.
+1. **Query the right carrier logs:** Dedicated Verify/OTP traffic usually does **not** appear in standard Programmable SMS logs (`/Messages`). Pull the Verify **Attempts** API alongside account usage records to see real-time destinations, conversion status, and per-attempt cost.
+2. **Distinguish live traffic from delayed settlement:** International SMS charges often take 1–5 minutes to settle (`price: null` initially), which can trigger a follow-up auto-recharge *after* the attacker has already stopped or been blocked. Always check the latest attempt timestamp before assuming a fix failed, and **pause auto-recharge** while mitigating.
+3. **Contain and patch the root cause:** Identify the offending actor (`userId`, IP pattern, destination prefixes) and why requests reached the carrier (missing per-user cap? guest allowed? missing price cap? unauthenticated route?). Deploy the full guardrail stack above and confirm live telemetry shows the attacker getting blocked with zero new carrier attempts.
+4. **Harden sibling apps and carrier console before re-enabling auto-recharge:** Audit every other project sharing the same carrier account, upgrade Fraud Guard to Max Protection on all services, restrict Verify Geo Permissions, and only re-enable auto-recharge once every surface is locked down and verified quiet.
+5. **Write a behavioral regression test:** Reproduce the exact attack pattern (rotating IPs + sequential high-cost numbers + guest callers + distributed global burst) against the real handler and verify zero carrier calls are made after the fix.
+6. **Submit a carrier fraud credit ticket immediately:** While attempt logs are fresh, open a support ticket with the exact UTC attack window, Account/Service SID, total unconverted count (0% conversion), per-prefix cost breakdown, sample Verification Attempt SIDs, Fraud Guard status during the attack, and the code + console mitigations deployed.

@@ -15,6 +15,7 @@ Telephony endpoints convert unauthenticated or cheap HTTP calls directly into ir
 4. **Prefer Inbound Verification Over Outbound Paid SMS:** When the user sends a one-time code to your channel (e.g., WhatsApp or inbound SMS) instead of your server paying a carrier to send an OTP out, SMS pumping cost drops to zero.
 5. **Preserve Usage and Claims in Append-Only Ledgers:** Deleting, unlinking, replacing, or merging an account must never reset metered usage, erase trial days, or free a phone number or card fingerprint to claim a second trial.
 6. **Authenticate Every Telecom Ingress:** Cryptographically verify provider webhook signatures and media-stream upgrade tokens. Never trust raw `From`, `To`, or query parameters on inbound telephony routes.
+7. **Audit the Entire Shared Carrier Blast Radius:** Multiple apps, microservices, and test suites frequently share one carrier account or OTP service. Hardening only the attacked app leaves sibling apps (and unmocked CI tests) able to drain the exact same balance and auto-recharge card.
 
 ## The Six Threat Classes & Required Invariants
 
@@ -55,13 +56,15 @@ Unauthenticated telephony webhooks let attackers spoof caller ID (`From`), injec
 ### 6. Telemetry & Incident Response
 Telephony fraud compounds in minutes, not days.
 - **Emit structured PSTN events on every send, call start/end, and guardrail block** (`channel`, `reason`, `userId`, destination prefix/country, estimated USD).
-- **Watch the classic AIT signature:** Sudden spike in verification SMS sends with ~0% conversion (`unconverted`) targeting sequential numbers in one high-cost prefix.
-- **Contain first, fix systemically second:** When an attack is live, disable the abused account (by exhausting its quota/trial state rather than deleting the row, so identifiers stay locked), tighten the global circuit breaker or disable the abused prefix at the carrier console, then ship the structural guardrail.
+- **Watch the classic AIT signature:** Sudden spike in verification SMS sends with ~0% conversion (`unconverted`) targeting sequential numbers in high-cost prefixes. Remember that dedicated Verify/OTP APIs typically do **not** show up in standard Programmable SMS message logs — always query the Verify/Attempts endpoint when triaging an unexplained balance drop.
+- **Account for delayed carrier settlement:** International SMS charges often settle 1–5 minutes after sending, which can trigger another auto-recharge even after traffic drops to zero. Judge containment by latest attempt timestamps rather than balance alone, disable auto-recharge during active mitigation, and re-enable it only after all apps sharing the carrier account are patched and verified at zero new attempts.
+- **Do not rely on default carrier Fraud Guard:** Set carrier Fraud Guard to **Max Protection** on every OTP service, disable unused channels (especially Verify Voice, which often defaults to allowed worldwide), and block unused high-risk countries in Geo Permissions.
+- **Contain first, fix systemically second:** When an attack is live, stop the bleed across the attacked app and carrier console, audit every sibling app sharing the carrier account, deploy the structural guardrails, and file a carrier fraud credit ticket with full attempt evidence while logs are fresh.
 
 ## Fast Production Audit Checklist
 
 When auditing any telephony-enabled app, verify every item:
-1. Are SMS OTP sends guarded by per-user, per-phone, per-IP, AND global hourly/daily caps?
+1. Are SMS OTP sends guarded by per-user, per-phone, per-IP, AND global hourly/daily caps (with actor + price checks running before incrementing the global cap)?
 2. Are guests and disposable email domains blocked before any paid carrier API call?
 3. Are destination SMS and voice prices checked dynamically (fail-closed) before sending/dialing?
 4. Is phone-verified trial value small enough to prevent SIM-farm arbitrage, with larger trials gated on non-prepaid card fingerprint dedup?
@@ -71,6 +74,7 @@ When auditing any telephony-enabled app, verify every item:
 8. Are phone/card trial claims persisted in append-only ledgers and client-side DB write permissions locked down?
 9. Do all telephony webhooks and media WebSockets enforce cryptographic signature/token verification?
 10. Do guardrail blocks and PSTN sends emit real-time telemetry and anomaly alerts?
+11. Have all sibling apps, Verify services, and test suites sharing the same carrier account been audited, hardened, set to Max Protection + restricted Geo Permissions, and isolated from live carrier calls?
 
 ## References
 

@@ -1,6 +1,6 @@
 {
   "name": "@uriva/p2b-anti-telephony-hacking",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "repository": "https://github.com/uriva/p2b-skills/tree/main/anti-telephony-hacking",
   "description": "Hardening, fraud prevention, and incident response for applications with telephony, SMS OTP, outbound voice, or phone-verified free trials. Covers SMS pumping (AIT), SIM-farm trial arbitrage, outbound voice/SMS toll fraud, phone takeover, and PSTN webhook authentication.",
   "visibility": "public",
