@@ -40,6 +40,7 @@ Technical communities (like `r/AI_Agents`, `r/aiagents`, `r/LLMDevs`, `r/AgentsO
 
 ### Hard Anti-Ban Guardrails (Non-Negotiable)
 
+0. **Always use a relevant social media skill before posting:** Before drafting or publishing to any social network or community platform (Facebook, LinkedIn, X, Instagram, TikTok, Reddit, etc.), load a platform- or market-specific social skill (discover and install one first if none is available) so copy, link placement, formatting, cultural/calendar timing, and anti-ban rules match current platform norms rather than guesswork. Never paste identical or near-identical copy across multiple groups (cross-group duplication is a primary spam/ban trigger).
 1. **Account-wide cooldown (`>= 24 hours`) across all founder projects:** Founders frequently post about multiple products or open-source packages from the same personal account. Always inspect the account's global submission history (never rely solely on a single product's CMO ledger) before submitting. Post **only** if the latest submission anywhere on the account is at least 24 hours old — and hold strictly whenever the founder recently posted a burst across sibling projects or any subreddit removed a post.
 2. **Per-subreddit cooldown (`>= 48 hours`):** Never submit to the same subreddit twice within 48 hours, and never re-share a topic already posted to that subreddit.
 3. **Zero cross-post bursts:** Never blast the same post across 3-5 subreddits in one run. One thoughtful post to one welcoming community per eligible cycle.
