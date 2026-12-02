@@ -1,10 +1,52 @@
-# Audio Chunking, Cross-Chunk Voiceprint Alignment, Bleeping & Clip Curation
+# Audio Cleanup, Chunking, Cross-Chunk Voiceprint Alignment, Bleeping & Clip Curation
 
-Detailed implementation patterns for Stage 1 of `p2b-anime-podcast`: turning multi-hour raw multi-speaker recordings into accurately diarized word-level transcripts, applying editorial keep/bleep/cut rules, and producing loudness-normalized audio cuts with sample-accurate privacy bleeps.
+Detailed implementation patterns for Stage 1 of `p2b-anime-podcast`: conditionally cleaning heavy ambient noise with modern low-cost neural tools, turning multi-hour raw multi-speaker recordings into accurately diarized word-level transcripts, applying editorial keep/bleep/cut rules, and producing loudness-normalized audio cuts with sample-accurate privacy bleeps.
 
 ---
 
-## 1. Stripping Non-Audio Streams & Silence-Aligned Splitting
+## 1. Conditional Ambient Noise Cleanup (Modern Low-Cost Neural Denoising)
+
+Only run noise cleanup when the recording actually has noticeable ambient sound (outdoor wind/traffic, AC/fan hum, cafe chatter, or heavy room echo). On already-clean studio recordings, skip denoising to preserve natural vocal dynamics.
+
+### When to Trigger Cleanup
+- Quiet pauses sit near or above `-35 dB` (which also breaks `silencedetect` splitting and triggers false RMS mouth flaps during Stage 3 rendering).
+- Audible continuous background noise (AC, street traffic, cafe murmur) or heavy room reverb distracts from dialogue.
+
+### Modern Cheap / Free Neural Options
+Prefer **neural voice isolation / speech enhancement** over traditional spectral noise gates (which introduce metallic "underwater" artifacts):
+
+| Tier | Tool | Best For | Cost |
+|---|---|---|---|
+| **Local CLI (automated & unlimited)** | **DeepFilterNet** (`deep-filter` / `deepfilternet`) | Zero-cost, offline, CPU-fast full-band (`48 kHz`) ambient noise removal in automated pipelines. | Free / Open Source |
+| **Local GUI (heavy reverb/noise)** | **UVR5 (Ultimate Vocal Remover)** | Dedicated local AI **De-Noise** and **De-Reverb** models for stubborn room echo. | Free / Open Source |
+| **Local Editor** | **Audacity + OpenVINO AI Plugins** | Free offline neural noise suppression directly inside Audacity. | Free / Open Source |
+| **One-Click Cloud (all-in-one)** | **Auphonic** | AI denoise + de-reverb + speaker leveling + `-16 LUFS` loudness normalization in one pass with natural voice tone. | Free tier (2 hrs/mo), cheap pay-as-you-go credits |
+| **One-Click Cloud (heavy noise/echo)** | **Adobe Podcast — Enhance Speech** | Removing severe ambient noise and room reverb quickly. Paid tier adds WAV export and a **Strength slider**. | Free tier (limits, MP3) or ~$10/mo |
+| **All-in-One Transcript Editor** | **Descript ("Studio Sound")** | Denoise + de-reverb with an intensity slider when already editing in Descript. | Free tier (limited) or ~$12–$16/mo |
+
+### Practical Rules to Avoid Robotic / Over-Processed Audio
+1. **Non-destructive workflow:** Never overwrite the original raw recording. Keep the raw track so you can verify subtle non-speech events (laughter, eating/crunching, background arrivals) or blend natural room tone back in.
+2. **High-pass filter first (`80–100 Hz`):** Strip sub-bass rumble (AC hum, traffic, desk bumps, wind) before neural cleanup so the denoiser focuses purely on mid/high ambient noise.
+3. **Target `60–80%` effective strength (avoid 100% blind crush):** If a tool exposes a strength/intensity slider, dial it to `60–80%`. For tools without a strength slider (such as `deep-filter` CLI or free-tier exports), blend `~75%` delay-compensated cleaned audio with `~25%` high-passed dry audio so voices stay human and silence transitions don't pump unnaturally.
+4. **Clean separate host tracks independently:** If multi-track recordings are available, denoise each host's track before mixing — neural speech enhancers degrade when two overlapping voices compete in one mixed channel.
+
+### Example Local Pipeline (`ffmpeg` High-Pass + `deep-filter` + 75/25 Wet/Dry Blend)
+```bash
+# 1. Strip non-audio metadata, high-pass rumble at 85 Hz, and export 48 kHz mono WAV for DeepFilterNet
+ffmpeg -y -v error -i raw_episode.m4a -map 0:a:0 -af "highpass=f=85" -ac 1 -ar 48000 hp_dry.wav
+
+# 2. Run neural denoising with -D (--compensate-delay) so output stays sample-aligned with hp_dry.wav
+deep-filter -D hp_dry.wav -o cleaned_dir/
+
+# 3. Blend 75% cleaned + 25% high-passed dry to avoid robotic artifacts (or use 100% cleaned if noise is extreme)
+ffmpeg -y -v error -i cleaned_dir/hp_dry.wav -i hp_dry.wav \
+  -filter_complex "[0:a]volume=0.75[wet];[1:a]volume=0.25[dry];[wet][dry]amix=inputs=2:duration=first:normalize=0" \
+  -c:a aac -b:a 128k episode_clean.m4a
+```
+
+---
+
+## 2. Stripping Non-Audio Streams & Silence-Aligned Splitting
 
 Phone voice recorders (such as Pixel Recorder `.m4a` files) often embed proprietary `mett` metadata streams alongside the AAC audio stream. Strip metadata streams first with `-map 0:a:0 -c copy`, then detect silences so every chunk stays safely below the ASR model's duration cap (e.g., `<= 1160s` for a `1200s` limit) without cutting through speech:
 
@@ -53,7 +95,7 @@ def split_on_silences(clean_audio_path, out_dir, max_chunk_sec=1160.0):
 
 ---
 
-## 2. Deterministic Cross-Chunk & Cross-Episode Speaker Alignment (`log-Mel` + `F0`)
+## 3. Deterministic Cross-Chunk & Cross-Episode Speaker Alignment (`log-Mel` + `F0`)
 
 When chunks are transcribed in parallel, `speaker_0` in Chunk 1 is simply whoever spoke first after that silence split — not necessarily `speaker_0` from Chunk 0. Furthermore, a third person may walk into the room mid-episode.
 
@@ -105,7 +147,7 @@ def voiceprint_from_pcm(sig, sr=16000):
 
 ---
 
-## 3. Editorial Policy: Keep vs. Bleep vs. Cut
+## 4. Editorial Policy: Keep vs. Bleep vs. Cut
 
 Review the full diarized transcript end-to-end and propose the clip slate to the user **before** generating rig edits or rendering. Apply a balanced three-tier policy rather than blanket censorship:
 
@@ -143,7 +185,7 @@ def cap_long_silences(segments, words, max_silence=5.0, keep_pause=1.0):
 
 ---
 
-## 4. Multi-Segment Loudness-Normalized Audio Cutting + Sample-Accurate Privacy Bleeps
+## 5. Multi-Segment Loudness-Normalized Audio Cutting + Sample-Accurate Privacy Bleeps
 
 When splicing around brief tangents or bleeping third-party names inside a clip:
 - Apply micro-fades (`40–50ms`) on every segment, reset audio PTS after `concat` (`asetpts=N/SR/TB` — preventing non-monotonic DTS errors downstream), and normalize integrated loudness to `-16 LUFS`.

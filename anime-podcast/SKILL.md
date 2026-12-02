@@ -24,24 +24,30 @@ Real 2D TV anime animates dialogue economically using **held cels + mouth flaps 
 
 ## Stage 1 — Long-Form Transcription, Voiceprint Alignment & Curation
 
-### 1. Silence-Aligned Chunking for Long Recordings
+### 1. Conditional Neural Cleanup for Noisy / Ambient Recordings
+If a recording has heavy ambient noise (traffic, AC/fan hum, wind, cafe chatter, or heavy room echo), run **modern neural voice isolation / speech enhancement** before silence splitting and rendering — skip it on already-clean studio tracks so you don't degrade natural vocal tone:
+- **Keep raw audio intact (non-destructive):** Retain the original recording so you can still catch subtle real-world audio cues (laughter, crunching, background arrivals) or blend dry room tone back in.
+- **High-pass first (`80–100 Hz`), then neural cleanup:** Strip low-end rumble before denoising, and prefer modern neural speech enhancers — **free & local** (`DeepFilterNet`, `UVR5` de-noise/de-reverb, `Audacity + OpenVINO`) or **cheap one-click cloud tools** (`Auphonic`, `Adobe Podcast Enhance Speech`, `Descript Studio Sound`) — over harsh spectral noise gates that leave metallic artifacts.
+- **Avoid the robotic "100% AI" sound:** Keep enhancement around **`60–80%`** strength (via a strength slider or wet/dry blend with the high-passed dry track) and clean per-speaker tracks separately when multi-track audio is available. Cleaning noisy tracks up front also prevents ambient noise from breaking `silencedetect` chunking or triggering false RMS mouth flaps in Stage 3.
+
+### 2. Silence-Aligned Chunking for Long Recordings
 Speech-to-text APIs frequently enforce per-request duration limits (e.g., 20 minutes). Never slice long recordings at arbitrary fixed timestamps, which cuts words and speaker turns in half:
 - Strip non-audio metadata tracks first (e.g., proprietary phone recorder metadata streams) so upstream decoders do not choke.
 - Run silence detection (`ffmpeg -af silencedetect`) and split exclusively at the **midpoint of the longest silence** within each target window.
 - Re-encode chunks with sample-accurate `-ss` / `-to` bounds and verify exact durations (`ffprobe`) so cumulative word-timestamp offsets remain accurate to `<10ms` over multi-hour recordings.
 
-### 2. Multilingual Diarization & Audio-Event Tagging
+### 3. Multilingual Diarization & Audio-Event Tagging
 - Choose a speech-to-text model that natively outputs **word-level timestamps**, **speaker diarization**, and **non-speech audio events** (laughter, applause, chewing/drinking, sighs).
 - When speakers code-switch (e.g., Hebrew or Arabic mixed with English technical terms), prefer automatic/multilingual language detection over forcing a single-language constraint that garbles embedded English terms.
 - Disable provider payload archiving (`store_payload: false` or equivalent) when transcribing private raw recordings that have not yet been scrubbed.
 
-### 3. Deterministic Cross-Chunk & Cross-Episode Speaker Alignment
+### 4. Deterministic Cross-Chunk & Cross-Episode Speaker Alignment
 Independent chunks assign arbitrary local speaker IDs (`speaker_0`, `speaker_1`), which flip whenever a different person speaks first in the next chunk or a third person walks into the room:
 - Never guess speaker continuity from turn order alone.
 - Extract acoustic voiceprints per `(chunk_index, speaker_id)` from each speaker's longest solo turns — specifically **cepstral-mean-normalized 40-band log-Mel vectors** (timbre, invariant to mic distance) plus **median voiced fundamental frequency (`F0`)** (separating pitch registers, e.g., ~140 Hz vs. ~200 Hz when an unexpected guest enters).
 - Match cosine similarity against Chunk 0's reference speakers **and** against saved host voiceprints from prior episodes so canonical speaker labeling stays automatic across an entire series, while immediately flagging any newly arriving guest speaker.
 
-### 4. Editorial Curation: Keep Personal Stories, Bleep Third Parties, Cut Dead Air
+### 5. Editorial Curation: Keep Personal Stories, Bleep Third Parties, Cut Dead Air
 Read the full diarized transcript before proposing clips, applying a clear three-way editorial rule:
 - **Keep interesting personal topics:** Candid, funny, or vulnerable stories about the hosts themselves (personal experiences, mistakes, debates, lifestyle, real-life reactions) often make the highest-retention clips. Do **not** over-censor authentic host stories just because they are personal.
 - **Surgically bleep third parties (don't kill good clips):** When a great story mentions third parties who did not consent to being named publicly (friends, partners, coworkers, acquaintances), **keep the clip and bleep their names** using a sample-accurate `1000Hz` censor tone (`ffmpeg` mute + `sine` mix) paired with a bold red `[BEEP]` / `[ביפ]` caption. This preserves pacing and comedic timing far better than harsh jump cuts.
@@ -50,7 +56,7 @@ Read the full diarized transcript before proposing clips, applying a clear three
 - **Keep pacing tight (cap silences at `~5s`):** Brief natural pauses (`0.5–2s`) help comedic timing, but **never leave more than `~5 seconds` of silence** inside a clip. Trim or splice across dead air so momentum never stalls.
 - **Splice cleanly & patch minor ASR typos:** Splice around brief tangents or long silences at word boundaries using `40–50ms` micro-fades, `asetpts=N/SR/TB`, and `-16 LUFS` loudness normalization. Keep a small timestamp-keyed `TEXT_FIXES` override map for occasional ASR mishearings (e.g., an English acronym heard as a native word) instead of re-transcribing.
 
-For complete chunk-splitting, acoustic voiceprint alignment, bleeping, and multi-segment FFmpeg cutting code, load `references/audio-diarization-and-curation.md`.
+For ambient-noise cleanup tools and wet/dry blending patterns, plus complete chunk-splitting, acoustic voiceprint alignment, bleeping, and multi-segment FFmpeg cutting code, load `references/audio-diarization-and-curation.md`.
 
 ---
 
@@ -109,6 +115,6 @@ For cover-generation code, `3:4` face/object reframing, title-only Rubik 900 typ
 
 ## References Index
 
-- `references/audio-diarization-and-curation.md` — Read when splitting long audio files at silence boundaries, aligning diarized speaker IDs across chunks and episodes via acoustic voiceprints (`log-Mel` + `F0`), applying the keep/bleep/cut editorial policy (including capping silences at `~5s`), or cutting loudness-normalized multi-segment `.m4a` + `.srt` clips with sample-accurate `1000Hz` censor bleeps.
+- `references/audio-diarization-and-curation.md` — Read when cleaning heavy ambient noise from raw recordings with low-cost/free neural speech enhancement, splitting long audio files at silence boundaries, aligning diarized speaker IDs across chunks and episodes via acoustic voiceprints (`log-Mel` + `F0`), applying the keep/bleep/cut editorial policy (including capping silences at `~5s`), or cutting loudness-normalized multi-segment `.m4a` + `.srt` clips with sample-accurate `1000Hz` censor bleeps.
 - `references/cel-rig-and-renderer.md` — Read when designing episode scenes and event-driven animations (guest arrivals, eating/drinking, phone reactions), building Peak-Y disjoint pixel-locked eye/mouth rig sprites, or implementing the local `24fps` `kuchi-paku` + bidirectional karaoke renderer.
 - `references/covers-and-publishing.md` — Read when generating the ~28% character / ~72% editorial-object `9:16` cover mix with `3:4` safe-zone (`y=240..1680`) reframing and title-only Rubik 900 + gold `X.Y` typography, staging media over HTTPS, running the timeout-safe 3-step reverse-order Reels publishing loop, or serving a local mobile handoff gallery with a terminal QR code.
