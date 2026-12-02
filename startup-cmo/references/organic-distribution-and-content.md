@@ -46,6 +46,7 @@ Technical communities (like `r/AI_Agents`, `r/aiagents`, `r/LLMDevs`, `r/AgentsO
 3. **Zero cross-post bursts:** Never blast the same post across 3-5 subreddits in one run. One thoughtful post to one welcoming community per eligible cycle.
 4. **Maintain an explicit allowlist and denylist:** Track which subreddits welcome builder technical writeups and which auto-remove them via moderators/filters. Never retry a subreddit that removed a previous post, and never try to bypass a captcha or block.
 5. **Pre-flight live URL verification:** Confirm the live blog post returns HTTP `200` and renders the product CTA cleanly *before* submitting.
+6. **Post-publish moderation check (3-10 minutes after posting):** On rule-enforced or moderated platforms (such as Reddit, moderated Facebook/LinkedIn groups, or Hacker News), do not post and walk away for hours — schedule a quick check a few minutes after submitting. Inspect the live post, comment thread, and inbox/notifications to verify it was not auto-removed or held and to take care of any AutoMod or moderator requirements promptly (e.g., adding a required flair, posting a required submission statement or code/repo comment, adjusting formatting/links, or replying to an approval prompt). If a post was permanently removed by moderators or spam filters, record the community on your denylist and respect the removal rather than re-submitting or retry-spamming.
 
 ### Post Format That Earns Upvotes Instead of Bans
 
