@@ -46,6 +46,7 @@ The token must have access to the repository and must allow requests to
 - `createGithubIssue`: creates a GitHub issue.
 - `addGithubIssueComment`: adds a comment to an issue or pull request.
 - `createGithubPullRequest`: creates a pull request.
+- `mergeGithubPullRequest`: merges a pull request (`pullNumber` as string, `mergeMethod`: `"squash"`, `"merge"`, or `"rebase"` — defaults to `"squash"` if empty, optional `commitTitle` or `""`).
 - `createGithubRepository`: creates and automatically initializes a new repository (with a default main branch and README.md).
 - `patchTextForTest`: pure helper used for testing patch semantics.
 
@@ -64,8 +65,8 @@ editing semantics:
 Use `writeGithubFile` only when creating or replacing a whole file is clearer
 than a precise patch.
 
-Use `createGithubIssue`, `addGithubIssueComment`, and `createGithubPullRequest`
-for project-management tasks instead of shelling out to `curl`. This avoids VM
+Use `createGithubIssue`, `addGithubIssueComment`, `createGithubPullRequest`, and `mergeGithubPullRequest`
+for project-management tasks instead of shelling out to `curl` or writing ad-hoc scripts. This avoids VM
 state issues and command-length limits for long issue/comment bodies.
 
 Use `createGithubRepository` to create a new repository under the specified owner. This automatically initializes the repository with a default `main` branch and a `README.md` file to prevent subsequent commit errors.
@@ -73,6 +74,7 @@ Use `createGithubRepository` to create a new repository under the specified owne
 Pass `isPrivate` as `true` (default) to create a private repository, or `false` for a public repository.
 
 - **GitHub Personal Repository Fallback**: GitHub Apps are restricted by platform policy from programmatically creating repositories on personal (non-organization) accounts. If your repo creation fails due to this, you must explain this to the user on Turn 1 and instruct them to perform both steps: (1) complete the GitHub OAuth link, and (2) manually create a blank private repository named `<repo-name>` at `https://github.com/new`. Do NOT ask the user to check "Add a README file" — you can easily push files to a completely empty repository yourself.
+- **GitHub App Cross-Repo PR & Deployments Boundary**: A GitHub App `GITHUB_TOKEN` only has access to repositories where the GitHub App is installed and the permissions granted to the App. Opening cross-repo PRs against external third-party repositories (where the App is not installed) or querying endpoints outside the App's permission set (such as `/deployments` if Deployments permission is not enabled) returns `403 Resource not accessible by integration`. Do NOT retry with ad-hoc HTTP scripts using the same `GITHUB_TOKEN` — use Composio GitHub OAuth for cross-repo PRs to external repositories, or report the exact permission boundary to the user.
 - **Programmatic Secrets Configuration (NO manual setup in dashboard)**: If your deployment or CI/CD workflow requires GitHub Secrets (such as deployment tokens, database credentials, or `PROMPT2BOT_SECRET`), you **MUST** configure them programmatically using the `gh secret set` CLI on the VM (utilizing the stored `GITHUB_TOKEN` environment variable). You are **strictly forbidden** from directing users to the GitHub settings page or asking them to configure secrets manually. Only ask them for the raw API tokens in the chat, and then write those secrets to their repository programmatically yourself!
 
 Pass `issueNumber` as a string, for example `"11"`.

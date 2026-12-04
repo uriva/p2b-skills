@@ -135,8 +135,22 @@ createGithubPullRequest = (githubToken: string, owner: string, repo: string, tit
   requestBody = jsonStringify({ value: { title: title, body: body, head: head, base: base } })
   res = httpRequest({ host: "api.github.com", method: "POST", path: requestPath, headers: githubHeaders(githubToken), body: requestBody.text })
   parsed = res.status == 201 ? jsonParse(res.body) : { value: { html_url: "" } }
-  error = stringConcat({ parts: ["GITHUB_CREATE_PULL_REQUEST_ERROR: ", res.body] })
+  isIntegration403 = res.status == 403 && stringIncludes({ haystack: res.body, needle: "Resource not accessible by integration" }).result
+  crossRepoHint = isIntegration403 ? " (Note: GitHub App tokens cannot open cross-repo PRs against external repositories where the GitHub App is not installed. Use Composio GitHub OAuth for cross-repo PRs to external repositories.)" : ""
+  error = stringConcat({ parts: ["GITHUB_CREATE_PULL_REQUEST_ERROR: ", res.body, crossRepoHint] })
   return res.status == 201 ? { success: true, result: parsed.value.html_url, error: "" } : { success: false, result: "", error: error.result }
+}
+
+mergeGithubPullRequest = (githubToken: string, owner: string, repo: string, pullNumber: string, mergeMethod: string, commitTitle: string): { success: boolean, result: string, error: string } => {
+  suffix = stringConcat({ parts: ["/pulls/", pullNumber, "/merge"] })
+  requestPath = repoPath(owner, repo, suffix.result)
+  resolvedMethod = mergeMethod == "" ? "squash" : mergeMethod
+  payload = commitTitle == "" ? { merge_method: resolvedMethod } : { merge_method: resolvedMethod, commit_title: commitTitle }
+  requestBody = jsonStringify({ value: payload })
+  res = httpRequest({ host: "api.github.com", method: "PUT", path: requestPath, headers: githubHeaders(githubToken), body: requestBody.text })
+  parsed = res.status == 200 ? jsonParse(res.body) : { value: { sha: "" } }
+  error = stringConcat({ parts: ["GITHUB_MERGE_PULL_REQUEST_ERROR: ", res.body] })
+  return res.status == 200 ? { success: true, result: parsed.value.sha, error: "" } : { success: false, result: "", error: error.result }
 }
 
 createGithubRepository = (githubToken: string, owner: string, repo_name: string, isPrivate: boolean): { success: boolean, result: string, error: string } => {
