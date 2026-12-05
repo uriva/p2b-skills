@@ -5,6 +5,10 @@ Community skills for [Prompt2Bot](https://prompt2bot.com) agents, powered by **S
 ## Skills
 
 - `personal-assistant/` — personal assistant setup, privacy, memory, channels, email, and OAuth guidance. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=tank%3A%40uriva%2Fp2b-personal-assistant)
+- `trip-companion/` — personal travel companion and city guide on WhatsApp for any trip worldwide, with visited-place memory, destination timezone sync, and flight/booking reminders. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=tank%3A%40uriva%2Fp2b-trip-companion)
+- `whatsapp-group-tracker/` — quiet WhatsApp group coordinator that captures action items, owners, and deadlines and sends scheduled daily or weekly task summaries. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=tank%3A%40uriva%2Fp2b-whatsapp-group-tracker)
+- `price-and-slot-watcher/` — scheduled web page monitor for price drops, restocks, tickets, and appointment slots with instant WhatsApp or phone-call alerts. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=tank%3A%40uriva%2Fp2b-price-and-slot-watcher)
+- `voice-note-to-action/` — turns WhatsApp voice memos and brain dumps into organized tasks, lists, draft replies, and timed WhatsApp reminders. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=tank%3A%40uriva%2Fp2b-voice-note-to-action)
 - `coder/` — coding and integration guidelines for Prompt2Bot builder agents. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=tank%3A%40uriva%2Fp2b-coder)
 - `startup-cmo/` — marketing, monetization, growth, and sales counterpart for a software/SaaS startup founder. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=tank%3A%40uriva%2Fp2b-startup-cmo)
 - `japan-tourism/` — Japan travel guide for Tokyo tourists. Food and activity recommendations using Google My Maps integration. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=https%3A%2F%2Fgithub.com%2Furiva%2Fp2b-skills%2Ftree%2Fmain%2Fjapan-tourism)

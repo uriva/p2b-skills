@@ -1,0 +1,20 @@
+{
+  "name": "@uriva/p2b-trip-companion",
+  "version": "1.0.0",
+  "repository": "https://github.com/uriva/p2b-skills/tree/main/trip-companion",
+  "description": "Personal travel companion and city guide on WhatsApp for any trip worldwide. Finds nearby food, transit, and activities fast, tracks visited places, adjusts to destination timezone, and sends flight and booking reminders.",
+  "visibility": "public",
+  "skills": {
+    "trip-companion": "SKILL.md"
+  },
+  "permissions": {
+    "network": {
+      "outbound": ["https://www.google.com", "https://maps.googleapis.com"]
+    },
+    "filesystem": {
+      "read": [],
+      "write": []
+    },
+    "subprocess": false
+  }
+}

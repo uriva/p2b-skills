@@ -1,0 +1,20 @@
+{
+  "name": "@uriva/p2b-voice-note-to-action",
+  "version": "1.0.0",
+  "repository": "https://github.com/uriva/p2b-skills/tree/main/voice-note-to-action",
+  "description": "Turns WhatsApp voice notes and quick brain dumps into organized tasks, lists, draft replies, and timed WhatsApp reminders with optional morning recaps.",
+  "visibility": "public",
+  "skills": {
+    "voice-note-to-action": "SKILL.md"
+  },
+  "permissions": {
+    "network": {
+      "outbound": []
+    },
+    "filesystem": {
+      "read": [],
+      "write": []
+    },
+    "subprocess": false
+  }
+}

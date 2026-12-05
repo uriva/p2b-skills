@@ -1,0 +1,20 @@
+{
+  "name": "@uriva/p2b-price-and-slot-watcher",
+  "version": "1.0.0",
+  "repository": "https://github.com/uriva/p2b-skills/tree/main/price-and-slot-watcher",
+  "description": "Monitors any web page on a schedule for price drops, restocks, tickets, or appointment slots and alerts you on WhatsApp (or by phone call) the moment it changes.",
+  "visibility": "public",
+  "skills": {
+    "price-and-slot-watcher": "SKILL.md"
+  },
+  "permissions": {
+    "network": {
+      "outbound": ["*"]
+    },
+    "filesystem": {
+      "read": [],
+      "write": []
+    },
+    "subprocess": false
+  }
+}

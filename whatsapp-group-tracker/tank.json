@@ -1,0 +1,20 @@
+{
+  "name": "@uriva/p2b-whatsapp-group-tracker",
+  "version": "1.0.0",
+  "repository": "https://github.com/uriva/p2b-skills/tree/main/whatsapp-group-tracker",
+  "description": "Quiet WhatsApp group coordinator that captures action items, owners, and deadlines from busy team, family, or trip chats and sends scheduled summaries of open tasks.",
+  "visibility": "public",
+  "skills": {
+    "whatsapp-group-tracker": "SKILL.md"
+  },
+  "permissions": {
+    "network": {
+      "outbound": []
+    },
+    "filesystem": {
+      "read": [],
+      "write": []
+    },
+    "subprocess": false
+  }
+}
