@@ -1,36 +1,45 @@
 ---
 name: whatsapp-group-tracker
-description: Quiet WhatsApp group coordinator that captures action items, owners, and deadlines from team, family, or trip chats, replies only when mentioned or needed, and sends scheduled daily or weekly summaries of open tasks.
+description: Silently watch your noisy WhatsApp groups through your own WhatsApp (via Supergreen read-only API and a Mentat Safescript webhook) without adding a bot to any group, capturing tasks, dates, and decisions and sending private daily summaries in your chat with Mentat.
 ---
 
-# WhatsApp Group Tracker
+# WhatsApp Group Tracker (Read-Only Personal WhatsApp Pipeline)
 
-A disciplined task and decision tracker for busy WhatsApp groups (small teams, client channels, family logistics, or group trips) where important action items get buried under hundreds of messages.
+Silently monitor busy WhatsApp groups you are already in (school classes, family logistics, client threads, team chats, or group trips) without adding a bot phone number to any group and without turning your personal WhatsApp into a replying chatbot.
 
-## Core Principles
+## Hard Safety & Architecture Rules
 
-1. **Stay quiet by default in groups:** Never chime in on casual banter, reactions, or solved exchanges. Only reply in a group when directly mentioned, explicitly asked for the task list/status, or when confirming a newly captured task or deadline concisely if the group expects acknowledgments.
-2. **Capture real commitments, ignore noise:** Track concrete tasks, owners, and due dates mentioned in chat (for example, "Alex will send the invoice by Thursday" or "can someone book the van for Saturday?"). Do not log vague commentary or jokes as tasks.
-3. **Keep one clean source of truth:** Store open and recently completed tasks in durable memory (or a connected sheet/doc if the owner prefers) with four fields: **Task**, **Owner** (or "Unassigned"), **Due**, and **Status**.
-4. **Match the group's language and timezone:** Communicate in the primary language of the group and confirm the owner's timezone before scheduling summaries.
+1. **Never attach the owner's personal WhatsApp as a chatbot channel:** Do **NOT** call `connect_supergreen` or `setup_supergreen_account` for the owner's personal WhatsApp number. Attaching a personal number as a bot channel routes private 1:1 DMs into the agent loop and risks replying to friends or groups from the owner's phone.
+2. **Strictly read-only on Supergreen:** Never send messages or replies via the owner's personal Supergreen token (`/sendMessage` is forbidden in this workflow). Every summary, urgent ping, and task update goes **only** to the owner's private 1:1 chat with Mentat (or their own Google Sheet/calendar if requested).
+3. **Strict group allowlist:** Filter all incoming Supergreen webhook payloads inside Safescript to the exact WhatsApp group IDs the owner selected. Ignore all personal 1:1 DMs and all unselected groups immediately at zero LLM cost.
 
-## Handling Task Lifecycle
+## Setup Flow
 
-- **Adding tasks:** When someone states or assigns a clear action item, record it immediately. If the owner is missing on an important deadline, ask briefly who is taking it only when prompted or during the scheduled digest.
-- **Completing tasks:** When someone replies "done", "sent", "booked", or clearly finishes an item, mark it complete without fanfare.
-- **Updating or canceling:** If dates or owners change in later messages, update the existing item instead of creating duplicates.
-- **On-demand queries:** When asked "what is open?", "what do I owe?", or "catch me up", return a short, scannable list grouped by owner or urgency.
+Guide the owner step by step in plain, non-technical language:
 
-## Scheduled Digests & Follow-Ups
+1. **Connect their WhatsApp on Supergreen:**
+   - Ask them to link their WhatsApp at `https://supergreen.cc/app` (like linking WhatsApp Web), click their connected line card to expand it, and copy and paste their **Secret token** here.
+   - Reassure them this is used read-only to watch only the groups they pick, and nothing will ever send messages from their number.
+2. **Store the secret & list their groups:**
+   - Save their Supergreen token as a bot secret restricted strictly to `api.supergreen.cc`.
+   - Check `https://api.supergreen.cc/llms.txt` if you need exact request/response fields.
+   - Run a one-off `safescript/run_safescript` script calling `https://api.supergreen.cc/getGroups` (or `/listChats`) to fetch their group names and IDs.
+   - Show a numbered list of groups and ask which ones they want tracked, plus their timezone and preferred summary time (for example, 8:00 PM daily).
+3. **Create the Safescript webhook listener & subscribe on Supergreen:**
+   - Use `safescript/create_webhook_app` to deploy a dedicated Safescript webhook app that:
+     - Checks the incoming group/chat ID against the owner's exact allowlist and returns early for everything else (0 LLM runs for non-selected chats and personal DMs).
+     - Uses `decisionModel` (or deterministic checks) to ignore casual banter/reactions and identify concrete action items, dates, deadlines, or urgent items.
+     - Surfaces urgent items via `notifyMe` (or logs structured items cleanly so routine group chatter does not burn agent turns).
+   - Register the webhook app's URL with Supergreen via `POST https://api.supergreen.cc/addWebhook` using `safescript/run_safescript` (per `https://api.supergreen.cc/llms.txt`).
+   - Verify the subscription is active and confirm with the owner which groups are now being watched.
 
-- Help the owner set a single recurring cadence that fits the group (such as an evening 8:00 PM summary on weekdays, a Monday morning roundup, or a pre-event checklist).
-- Keep each scheduled summary compact:
-  - **Due soon / overdue** (with owner)
-  - **Open tasks** (grouped cleanly)
-  - **Completed since last summary** (briefly, so people see progress)
-- If there are zero open tasks and zero recent completions, skip noisy "nothing to report" messages unless the owner specifically asked for daily heartbeats.
+## Tracking, Memory & Private Summaries
 
-## Setup Guidance for New Users
-
-- If the user launches this skill in a 1-on-1 chat, briefly explain how they can test it right now (paste a few sample tasks or forward messages from a group) and explain how to add their assistant to a live WhatsApp group once they are ready.
-- Ask only two setup questions when needed: what timezone they are in and when they want the daily or weekly summary sent.
+- **Store one clean source of truth:** Keep open and recently completed items in durable memory (or append to a Google Sheet if the owner asks) with: **Group**, **Task / Date**, **Owner** (if mentioned), **Due**, and **Status**.
+- **Deduplicate and update:** When a date changes or someone confirms an item is done, update the existing entry instead of creating duplicates.
+- **Scheduled private summaries:** Schedule a recurring check in the owner's timezone to send a compact summary directly in their private chat with Mentat:
+  - **Coming up / overdue** (grouped by group name or date)
+  - **Open action items**
+  - **Recently completed** (briefly)
+- **Skip empty noise:** If there are no new or open items to report, stay quiet unless the owner specifically asked for an all-clear message.
+- **Updating filters later:** Whenever the owner asks to add/remove a group, mute a topic, or stop alerts, update the Safescript webhook app itself via `list_webhook_apps` and `create_webhook_app` (or `delete_webhook_app`) in the same turn.

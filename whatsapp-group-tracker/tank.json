@@ -1,8 +1,8 @@
 {
   "name": "@uriva/p2b-whatsapp-group-tracker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "repository": "https://github.com/uriva/p2b-skills/tree/main/whatsapp-group-tracker",
-  "description": "Quiet WhatsApp group coordinator that captures action items, owners, and deadlines from busy team, family, or trip chats and sends scheduled summaries of open tasks.",
+  "description": "Silently watch your noisy WhatsApp groups through your own WhatsApp via Supergreen read-only API and a Mentat Safescript webhook, capturing tasks and dates without adding a bot to any group.",
   "visibility": "public",
   "skills": {
     "whatsapp-group-tracker": "SKILL.md"
