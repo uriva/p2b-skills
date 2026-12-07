@@ -1,4 +1,4 @@
-import { extractOutlineFromDocJson, findSectionFromDocJson, buildInsertUnderHeadingPayload, normalizeBatchUpdateBody, buildInsertInlineImageRequest, readDocumentOutline, readDocumentSection, insertUnderHeading, insertInlineImage, batchUpdateDocument, executeBatchUpdate } from "../scripts/google-docs.ss"
+import { extractOutlineFromDocJson, findSectionFromDocJson, buildInsertUnderHeadingPayload, normalizeBatchUpdateBody, buildInsertInlineImageRequest, readDocumentOutline, readDocumentSection, insertUnderHeading, insertInlineImage, batchUpdateDocument, executeBatchUpdate, createDocument } from "../scripts/google-docs.ss"
 
 sampleDocJson = (): string => {
   return jsonStringify({
@@ -196,5 +196,31 @@ testBatchUpdateDocumentAndInsertInlineImage = () => {
   resI = fi({ googleToken: "tok", documentId: "doc-sample-1", index: 10, imageUrl: "https://example.com/banner.png", widthPt: 200, heightPt: 100 })
   assert({ condition: resI.success == true, message: "expected insertInlineImage success" })
   assert({ condition: stringIncludes({ haystack: resI.result, needle: "insertInlineImage" }).result, message: "expected insertInlineImage payload" })
+  return true
+}
+
+mockCreateDocHttp = (host: string, method: string, path: string, body: string = ""): { status: number, body: string } => {
+  hasCompactFields = stringIncludes({ haystack: path, needle: "fields=documentId%2Ctitle" }).result
+  rawDocResponse = jsonStringify({
+    value: {
+      documentId: "doc-created-42",
+      title: "Project Brief",
+      namedStyles: { styles: [{ namedStyleType: "NORMAL_TEXT", textStyle: { fontSize: { magnitude: 11, unit: "PT" } } }] }
+    }
+  }).text
+  return hasCompactFields
+    ? { status: 200, body: rawDocResponse }
+    : { status: 400, body: "{\"error\":\"expected compact fields query parameter\"}" }
+}
+
+testCreateDocumentReturnsCompactMetadata = () => {
+  fc = override(createDocument, { httpRequest: mockCreateDocHttp })
+  res = fc({ googleToken: "tok", title: "Project Brief" })
+  assert({ condition: res.success == true, message: "expected createDocument success" })
+  assert({ condition: stringIncludes({ haystack: res.result, needle: "namedStyles" }).result == false, message: "expected namedStyles stripped from createDocument result" })
+  parsed = jsonParse({ text: res.result }).value
+  assert({ condition: parsed.documentId == "doc-created-42", message: "expected compact documentId" })
+  assert({ condition: parsed.title == "Project Brief", message: "expected compact title" })
+  assert({ condition: parsed.url == "https://docs.google.com/document/d/doc-created-42/edit", message: "expected Google Docs edit url" })
   return true
 }

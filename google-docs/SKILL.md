@@ -69,7 +69,7 @@ Executes a Google Docs `:batchUpdate` from a typed array of request objects (aut
 ```
 
 ### createDocument(googleToken, title)
-Creates a new empty Google Doc and returns the created document metadata (including `documentId`).
+Creates a new empty Google Doc and returns compact metadata (`documentId`, `title`, `url`).
 
 ### executeBatchUpdate(googleToken, documentId, requestsBody)
 Low-level string-payload wrapper for `:batchUpdate`. Accepts a JSON string `{"requests":[...]}` (or a bare `[...]` JSON array, which is automatically wrapped). Prefer `insertUnderHeading`, `insertInlineImage`, or `batchUpdateDocument`.

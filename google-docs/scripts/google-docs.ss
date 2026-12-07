@@ -168,17 +168,28 @@ fetchDocument = (googleToken: string, documentId: string): { success: boolean, r
   return isSuccess ? { success: true, result: res.body, error: "" } : { success: false, result: "", error: errorBody }
 }
 
-doc({ text: "### Create Document\n\nCreates a new empty Google Doc with the given `title` and returns the created document JSON (including `documentId`)." })
+extractCreatedDocMetadata = (docJson: string): { documentId: string, title: string, url: string } => {
+  parsed = jsonParse({ text: docJson })
+  docObj = parsed.value
+  docId = docObj.documentId ? docObj.documentId : ""
+  title = docObj.title ? docObj.title : ""
+  url = docId != "" ? stringConcat({ parts: ["https://docs.google.com/document/d/", docId, "/edit"] }).result : ""
+  return { documentId: docId, title: title, url: url }
+}
+
+doc({ text: "### Create Document\n\nCreates a new empty Google Doc with the given `title` and returns compact metadata (`documentId`, `title`, `url`)." })
 
 createDocument = (googleToken: string, title: string): { success: boolean, result: string, error: string } => {
-  path = stringConcat({ parts: ["/v1/documents"] })
+  encodedFields = urlEncode({ text: "documentId,title" })
+  path = stringConcat({ parts: ["/v1/documents?fields=", encodedFields.encoded] })
   auth = stringConcat({ parts: ["Bearer ", googleToken] })
   body = jsonStringify({ value: { title: title } })
   res = httpRequest({ host: "docs.googleapis.com", method: "POST", path: path.result, headers: { "Authorization": auth.result, "content-type": "application/json" }, body: body.text })
   isHtml = stringIncludes({ haystack: stringLower({ text: res.body }).result, needle: "<html" })
   isSuccess = res.status == 200 ? true : false
+  meta = isSuccess ? jsonStringify({ value: extractCreatedDocMetadata(res.body) }).text : ""
   errorBody = isHtml.result ? "GOOGLE_DOCS_API_ERROR: Received non-JSON response. Check token secret name and Docs scopes." : stringConcat({ parts: ["GOOGLE_DOCS_API_ERROR: ", res.body] }).result
-  return isSuccess ? { success: true, result: res.body, error: "" } : { success: false, result: "", error: errorBody }
+  return isSuccess ? { success: true, result: meta, error: "" } : { success: false, result: "", error: errorBody }
 }
 
 doc({ text: "### Execute Raw Batch Update (JSON String)\n\nExecutes a Google Docs `batchUpdate` from a JSON string `requestsBody`. Accepts either `{\"requests\":[...]}` or a bare `[...]` array (automatically wrapped). Prefer `batchUpdateDocument` or `insertUnderHeading` for typed calls." })
