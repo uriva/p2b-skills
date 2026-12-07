@@ -57,7 +57,7 @@ Formatting rules (strict — progressive disclosure):
 - **No long names, IDs, or clutter:** Use short plain names (`find-scene`, `startup-cmo`, `Settings`) — omit scoped package/repo names, function/tool identifiers, versions, commit SHAs, file paths, job/webhook IDs, and bare raw URLs. Keep those in your ledger and surface only if asked.
 - **Only active target metrics (`prev → curr` + emoji):** Show only metrics currently under attack with `prev → curr` and `📈` / `📉` / `➖` (no filler words like "up" or "down", no housekeeping stats unless regressed).
 
-Include a 1-line **Focus** header naming the exact funnel stage currently being worked on (e.g. `Focus: Landing → Talked`), followed by continuous `1..N` numbering across all sections (**omit any section that has nothing to report** instead of writing `None`):
+Include a 1-line **Focus** header naming the exact funnel stage currently being worked on (e.g. `Focus: Landing → Talked`) and a 1-line **Next wake-up** line stating when the next scheduled cycle will run in plain local date/time (e.g. `Next wake-up: Mon Dec 7, 14:30 IST`), followed by continuous `1..N` numbering across all sections (**omit any section that has nothing to report** instead of writing `None`):
 - **Published & account:** Product, code, docs, or marketplace changes shipped and where (e.g. `f0mo.com`, `creators.n8n.io`, `npm`).
 - **Posted on your behalf on social:** Every social post, thread, or reply published under a founder account with a short Markdown link to the exact post or reply (e.g. `[reply](https://...)` on `r/sub` via `u/user`, `[post](https://...)` via `@handle` on X).
 - **Targets & deltas:** Only the metrics currently under attack (`📈` / `📉` / `➖` `prev → curr`).
