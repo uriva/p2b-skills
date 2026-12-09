@@ -66,7 +66,7 @@ Without `workflow`, CI steps silently fail to trigger.
 When deploying to a cloud hosting platform, identify what credentials or API tokens are needed for automated deployment.
 1. Check `list_env_variables` first to see if deployment credentials are already stored.
 2. If credentials are required, guide the user with clear, concise instructions on where to generate them in their hosting provider's dashboard or settings.
-3. Once provided, store them immediately using `set_secret` and configure them as repository secrets via `gh secret set` for automated CI/CD workflows. Never hardcode credentials in code or repository files.
+3. Once provided, store them immediately using `set_secret` (with their required API `hosts`) or `create_secret_link`. Note that secrets are vaulted by default on VMs (placeholders swapped only on allowed HTTPS hosts), so `gh secret set` cannot encrypt a vaulted `$SECRET` value locally — check `list_env_variables` and if raw VM exposure is needed for `gh secret set`, ask the owner to enable **"Expose raw value in VMs"** for that secret in the Dashboard (agents cannot toggle raw exposure themselves) or set the repo secret in GitHub Settings. Never hardcode credentials in code or repository files.
 
 ## First-turn sequencing
 

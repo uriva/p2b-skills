@@ -11,7 +11,9 @@ the "CI-Only for Deployments" section in `vm-and-secrets.md`.
 
 ## CLI Tools on the VM
 
-The VM has pre-installed CLIs for GitHub (`gh`). Secrets are injected as real environment variables, so CLIs authenticate automatically.
+The VM has pre-installed CLIs for GitHub (`gh`). By default, secrets are vaulted (injected as placeholders swapped externally by the egress proxy for allowed hosts), so `gh` repo/PR/issue/API commands and HTTPS `git clone`/`git push` work automatically when `api.github.com` and `github.com` are in `GITHUB_TOKEN`'s allowed hosts.
+
+> **Important limitation (`gh secret set`):** `gh secret set` encrypts secret values locally on the VM using GitHub's repo NaCl public key before uploading. Passing a vaulted secret placeholder (e.g. `gh secret set DEPLOY_TOKEN --body "$DEPLOY_TOKEN"`) will encrypt and store the literal placeholder! Check `list_env_variables` first — if the secret being uploaded is vaulted (not `[SECRET - exposed raw in VM]`), ask the bot owner to either temporarily enable **"Expose raw value in VMs"** for that secret in the Dashboard (`https://prompt2bot.com`) or add the secret directly to the GitHub repository settings. Agents cannot enable raw VM exposure themselves.
 
 ### Required secrets (store via `set_secret`):
 - `GITHUB_TOKEN` — GitHub access token. **NEVER ask the user to manually create a personal access token (PAT).** Instead, you must use the platform's OAuth flow to obtain it. Call the `create_oauth_callback` tool with `provider: "github"`, `env_variable_name: "GITHUB_TOKEN"`, and `scopes: ["repo", "workflow"]`. Present the returned `authorization_url` verbatim to the user as a clickable link. After they complete the OAuth flow, call `check_oauth_result` with the state to verify. The OAuth scopes ensure the token has the necessary permissions to work end-to-end:

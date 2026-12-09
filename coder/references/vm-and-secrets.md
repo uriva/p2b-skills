@@ -27,16 +27,22 @@ Guidelines for virtual machine environments, environment variables, cost optimiz
 
 - **Before asking the user for any secret, API key, or initiating an OAuth flow, call `list_env_variables` to check what's already stored.** It shows secret and variable names (not values). If a secret/token for the service you need (like `GITHUB_TOKEN` or deployment credentials) is already there, use it — don't ask or trigger authentication again. Only request credentials or trigger OAuth when nothing suitable is stored.
 - **NEVER ASK THE USER FOR A GITHUB PERSONAL ACCESS TOKEN (PAT) OR GITHUB_TOKEN:** You must use the platform's OAuth tools instead. Call the `create_oauth_callback` tool with `provider: "github"`, `env_variable_name: "GITHUB_TOKEN"`, and scopes `["repo", "workflow"]`. Present the returned clickable authorization URL verbatim to the user. Once they authorize, call `check_oauth_result` with the state to verify. If repository access is missing, present the returned `github_install_url` verbatim so they can grant Prompt2Bot GitHub App permissions to their repository.
-- **Never write secrets to files, environment variables, or inline in code.** When a user gives you an API key or token, always store it using the `set_secret` tool. This encrypts and stores the secret — it gets injected as a real environment variable on VM creation. If you put a secret in a file or embed it in a CLI command, it will be logged in conversation history in plaintext. Always use `set_secret`.
+- **Never write secrets to files, environment variables, or inline in code.** When a user gives you an API key or token, always store it using `set_secret` (or prefer `create_secret_link` so the user submits it outside chat). This encrypts and stores the secret in the vault. If you put a secret in a file or embed it in a CLI command, it will be logged in conversation history in plaintext.
 
 ---
 
-## How Secrets Work on the VM
+## How Secrets Work on the VM (Vault Proxy by Default)
 
-Secrets stored via `set_secret` are injected as **real environment variables** on the VM. The env var name is the secret name, uppercased with dashes/spaces replaced by underscores (e.g. a secret named `github_token` becomes `$GITHUB_TOKEN`). The actual decrypted value is available — no placeholders, no proxy, no indirection.
+Secrets stored via `set_secret`, `create_secret_link`, OAuth, or the Dashboard are **vaulted by default** on VMs:
+
+- The VM env var (`$GITHUB_TOKEN`, `$STRIPE_API_KEY`, etc. — uppercased with dashes/spaces replaced by underscores) holds an **opaque placeholder** (`p2b_sec_...`), **never** the real decrypted value.
+- An external egress proxy automatically swaps the real credential into outbound HTTPS auth headers (including Base64 `Authorization: Basic` for `git`) and URLs **only** when calling hostnames in that secret's `hosts` allowlist.
+- **HTTP request bodies are NEVER substituted** (so secrets cannot be exfiltrated via `POST /gists`, issue comments, or webhooks).
+- Standard HTTPS CLIs and SDKs (`gh` repo/PR/issue/API commands, `git clone`/`git push` over HTTPS, `curl`, Deno, Node, Python) work transparently as long as the destination host is in `hosts`:
 
 ```bash
-# In shell
+# In shell — $GITHUB_TOKEN is a placeholder inside the VM; the external proxy
+# injects the real token only when talking to api.github.com / github.com.
 curl -H "Authorization: Bearer $GITHUB_TOKEN" https://api.github.com/user
 
 # In code
@@ -46,39 +52,46 @@ fetch("https://api.github.com/user", {
 });
 ```
 
-**SDKs work normally.** Since the real value is available, you can pass secrets directly to SDK constructors:
+**HTTP-based SDKs work normally** as long as their API host is in `hosts`:
 ```ts
 import Stripe from "npm:stripe";
 const stripe = new Stripe(Deno.env.get("STRIPE_API_KEY")!);
 ```
 
+### Vault Limitations & Owner-Only Raw VM Opt-Out
+A vaulted placeholder **cannot** work for:
+1. **Local cryptographic / client-side signing workflows:** `gh secret set` (encrypts the secret value locally with GitHub's repo NaCl public key before uploading — passing a vaulted `$DEPLOY_TOKEN` encrypts the literal placeholder!), AWS SigV4 (`AWS_SECRET_ACCESS_KEY`), `gcloud` service account JSON, and local HMAC webhook verification (e.g. `STRIPE_WEBHOOK_SECRET`).
+2. **Non-HTTP protocols:** `psql` (`DATABASE_URL`), `mongosh`, `redis-cli`, `ssh`.
+3. **Local string parsers:** libraries that locally parse a connection string (`postgres://...`) or decode a JWT.
+4. **Missing allowed hosts:** if `list_env_variables` shows `[NO allowed hosts configured]` or lacks the target host, requests get HTTP `401` upstream or HTTP `403` (`vault_host_not_allowed`) from the proxy.
+
+**Hard security boundary:** Agents **cannot** opt a secret out into raw VM exposure themselves (even if the bot owner asks in chat). When a task genuinely hits one of these limitations:
+1. Call `list_env_variables` to confirm the secret's vault status and configured `hosts`.
+2. Explain clearly to the bot owner *why* the vaulted placeholder cannot be used.
+3. Ask the bot owner to open the bot's **Dashboard → Secrets** (`https://prompt2bot.com`) and either add the required hostname(s) to **Allowed hosts**, or enable **"Expose raw value in VMs"** for that specific secret.
+
 ### Rules:
-- **Always specify correct hosts/domains when calling `set_secret`:** When saving a secret using `set_secret`, you **MUST** populate the `hosts` parameter with the exact domains/hosts that your Safescript or sandbox code will call (e.g., `["api.github.com"]` for GITHUB_TOKEN, `["eu1.make.com", "eu2.make.com", "us1.make.com"]` for MAKE_API_TOKEN, etc.). Leaving this empty or incorrect will cause Safescript and sandbox proxy HTTP calls to fail or lose the secret value.
-- **Never hardcode secret values in code or files.** Always read from env vars. Store secrets using `set_secret` so they persist across VM recreations.
-- **Never log or print** env var values containing secrets — they contain real values and will appear in conversation history.
+- **Always specify ALL required hosts/domains when calling `set_secret` or `create_secret_link`:** Always populate `hosts` with every domain the CLI/SDK will call (e.g. `["api.github.com", "github.com", "uploads.github.com"]` for `GITHUB_TOKEN`, `["api.stripe.com"]` for `STRIPE_API_KEY`, `["eu1.make.com", "eu2.make.com", "us1.make.com"]` for `MAKE_API_TOKEN`). Leaving `hosts` empty means the vaulted secret will not be injected on outbound VM HTTPS calls.
+- **Never hardcode secret values in code or files.** Always read from env vars. Store secrets using `set_secret` / `create_secret_link` so they persist across VM recreations.
+- **Never log or print** env var values containing secrets (especially opted-out raw secrets).
 - **Before asking the user for a secret**, call `list_env_variables` to check what's already stored. Only ask when nothing suitable exists.
-- **When a user gives you an API key or token**, always store it using `set_secret`. Never write it to a file or inline it in code.
 
 ### Troubleshooting:
-If an API call fails with "Invalid token" or auth errors:
-1. **Missing secret** — hasn't been stored yet. Ask the user to provide it.
-2. **Wrong value** — expired token, typo, wrong scope. Ask the user to re-enter.
-3. **Wrong env var name** — check with `list_env_variables` and use the exact name shown.
-4. **Missing workflow or repository permissions on `GITHUB_TOKEN`** — GitHub Actions workflows silently fail to run if the token lacks the `workflow` scope, or if the Prompt2Bot GitHub App hasn't been installed on the repository. If a CI step didn't trigger, or push/clone fails, the OAuth flow may have been run without the correct scopes, or Prompt2Bot lacks repository access. Guide the user to re-authenticate with the correct scopes (`["repo", "workflow"]`) via `create_oauth_callback`, and check if they need to install the Prompt2Bot GitHub App on the repository using the `github_install_url`.
+If an API call fails with `401`, `403` (`vault_host_not_allowed`), or auth errors:
+1. **Missing or incomplete `hosts`** — call `list_env_variables`. If the target host isn't listed (or `[NO allowed hosts configured]`), ask the owner to add the host in Dashboard → Secrets.
+2. **Vault limitation hit** — if using `psql`, `aws`, `gh secret set` on a vaulted secret, or local HMAC verification, ask the owner to enable **"Expose raw value in VMs"** for that specific secret in Dashboard → Secrets.
+3. **Missing secret** — hasn't been stored yet. Ask the user to provide it via `create_secret_link` (or OAuth for GitHub).
+4. **Wrong value / scope** — expired token, typo, or missing `workflow` scope / GitHub App repo installation on `GITHUB_TOKEN`. Guide the user to re-authenticate with `["repo", "workflow"]` via `create_oauth_callback` and install the GitHub App via `github_install_url`.
 
 ---
 
 ## VM Secrets vs Production Environment Variables
 
-Both the VM and the production hosting platform use real environment variables. The difference is only how secrets are set:
-
-| | VM | Production Hosting |
-|---|---|---|
-| **How secrets are set** | `set_secret` tool | Hosting provider dashboard / CLI / CI secrets |
-| **How code accesses them** | `Deno.env.get("KEY")` / `process.env.KEY` | `Deno.env.get("KEY")` / `process.env.KEY` |
-| **Real value available?** | Yes | Yes |
-
-Code that reads secrets via environment variables works identically on both.
+| | VM (Default: Vaulted) | VM (Owner Opt-Out: Raw) | Production Hosting |
+|---|---|---|---|
+| **How secrets are set** | `set_secret` / `create_secret_link` / Dashboard | Owner toggles "Expose raw value in VMs" in Dashboard | Hosting provider dashboard / CI secrets |
+| **How code accesses them** | `Deno.env.get("KEY")` / `process.env.KEY` | `Deno.env.get("KEY")` / `process.env.KEY` | `Deno.env.get("KEY")` / `process.env.KEY` |
+| **Real value inside process?** | No (placeholder swapped externally for allowed HTTPS hosts) | Yes | Yes |
 
 ---
 
