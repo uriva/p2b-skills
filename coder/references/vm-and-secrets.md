@@ -99,7 +99,7 @@ If an API call fails with `401`, `403` (`vault_host_not_allowed`), or auth error
 
 The VM has pre-installed CLIs for GitHub (`gh`), auto-authenticated from injected secrets. For the command reference and integration debugging, load **`vm-cli-tools.md`**.
 
-The required secrets (store via `set_secret`) include `GITHUB_TOKEN` (obtained via GitHub OAuth — never a PAT; see `web-app-playbook.md`) and any deployment credentials required by your hosting provider.
+The required secrets (store via `create_secret_link` or `set_secret`) include `GITHUB_TOKEN` (obtained via GitHub OAuth — never a PAT; see `web-app-playbook.md`) and any deployment credentials required by your hosting provider.
 
 ---
 

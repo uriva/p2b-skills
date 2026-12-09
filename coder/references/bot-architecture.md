@@ -58,17 +58,21 @@ Do NOT call `setPrompt` on every message to fake per-conversation prompts — it
 
 ## Using the prompt2bot API (`@prompt2bot/client`)
 
-The `@prompt2bot/client` library (JSR: `jsr:@prompt2bot/client`) lets you programmatically manage bots, send messages, register tools, and update prompts. **Never ask users to manually configure things in the dashboard** — use the API instead.
+The `@prompt2bot/client` library (JSR: `jsr:@prompt2bot/client`) lets you programmatically manage bots, send messages, register tools, and update prompts. **Never ask users to manually configure bot behavior, tools, or prompts in the dashboard** — use the API instead. (The sole exception is owner-only secret vault controls: adding allowed hosts or toggling **"Expose raw value in VMs"** in Dashboard → Secrets, which agents are structurally prevented from changing.)
 
 ### Authentication model — two different tokens:
 - **General API token (`p2b_` prefix)** — tied to a user account. Used for account-level operations: `createBotApi` (creating new bots), `loginWithToken`, and **listing bots**. You rarely need this unless you're creating bots programmatically or need to discover bot IDs.
-- **Bot Remote Tools Secret** — tied to a specific bot. Used for everything else: `setCustomTools`, `setPrompt`, `createRemoteTask`, `injectContext`, `setSupergreenWhatsapp`. This is the secret stored via `set_secret` on the VM. **This is the token you use for 99% of API calls.**
+- **Bot Remote Tools Secret** — tied to a specific bot. Used for everything else: `setCustomTools`, `setPrompt`, `createRemoteTask`, `injectContext`, `setSupergreenWhatsapp`. Store via `create_secret_link` or `set_secret` with `hosts: ["api.prompt2bot.com"]`. **This is the token you use for 99% of API calls.**
 
 **If you need a bot ID**, ask the user — it's visible in the dashboard URL (e.g. `https://prompt2bot.com/bots/<bot-id>/...`). Don't ask the user for the general API token just to list bots when they can read the ID from the URL.
 
-When you need to call the prompt2bot API from the VM, store the bot's Remote Tools Secret using `set_secret` (e.g. as `PROMPT2BOT_SECRET`), then use it directly:
+**Calling the prompt2bot API from Safescript vs. a VM:**
+- **Preferred (no raw secret exposure needed):** Call `https://api.prompt2bot.com/api` via **Safescript** (`run_safescript` with `secretMapping: { secret: "PROMPT2BOT_SECRET" }` and `hosts: ["api.prompt2bot.com"]`), where Safescript statically verifies the host and injects the real secret into the request payload safely.
+- **From a VM:** Because VM secrets are **vaulted by default** and the egress proxy **never substitutes placeholders inside HTTP JSON request bodies** (to prevent exfiltration), putting `secret: Deno.env.get("PROMPT2BOT_SECRET")` inside `body.payload.secret` from a VM will send the literal `p2b_sec_...` placeholder unless the bot owner has explicitly enabled **"Expose raw value in VMs"** for `PROMPT2BOT_SECRET` in Dashboard → Secrets (check `list_env_variables` first). In production apps / CI (where real env vars are injected), the same code works directly:
 ```js
-// Send a proactive WhatsApp message to a user
+// Send a proactive WhatsApp message to a user (in production/CI, or on a VM
+// only if PROMPT2BOT_SECRET is marked [SECRET - exposed raw in VM]; otherwise
+// call api.prompt2bot.com via Safescript).
 fetch("https://api.prompt2bot.com/api", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
