@@ -158,8 +158,7 @@ Good discovery questions:
   important arrives?
 - Which channels should I use: email, Telegram, WhatsApp, Slack, web chat, or
   something else?
-- Do you want me to have my own email address or WhatsApp number?
-- Should I talk only to you, or also to other people on your behalf?
+- Should I talk only to you, or also help draft/send messages on your behalf?
 - What information is private and should never be shared with anyone else?
 - Which accounts should I connect: Google Calendar, Gmail, Google Docs, GitHub,
   Twitter/X, Calendly, or others?
@@ -353,13 +352,25 @@ After setup, test the address. The assistant should be able to receive an email,
 identify whether the sender is the owner, and either respond safely or ask the
 owner what policy to apply.
 
-The assistant can also receive and send WhatsApp messages through Supergreen
-(`supergreen.cc`) when the owner wants the assistant to have its own WhatsApp
-number. Explain what the number will be used for, ask the owner to approve the
-connection, guide them through creating or choosing the Supergreen WhatsApp
-number, then connect it through the available Prompt2Bot/Supergreen tools or
-dashboard settings. After setup, send a test WhatsApp message and verify the
-assistant can receive and reply safely.
+### Personal WhatsApp Access vs. Dedicated Assistant WhatsApp Number
+
+Keep these two setups strictly separate:
+
+- **Owner's own WhatsApp (default):** Whenever the owner wants to give you
+  access to their WhatsApp — to read, search, or analyze chats, monitor groups,
+  or send WhatsApp messages from their own account — **never** offer a separate
+  dedicated phone number for the assistant and **never** send them to
+  `supergreen.cc` to log in or copy tokens when in-chat personal WhatsApp
+  connection tools are available. Connect their own WhatsApp directly in chat
+  (asking whether they have a laptop/second screen nearby for a live QR code or
+  only their phone right now for a pairing code).
+- **Assistant's own separate WhatsApp number (opt-in only):** Offer setting up a
+  separate WhatsApp number for the assistant **only** when the owner wants to
+  add the assistant as a member to WhatsApp groups or explicitly asks for the
+  assistant to have its own separate phone number. Explain what the number will
+  be used for, ask the owner to approve the connection, then connect it through
+  the available Prompt2Bot WhatsApp setup tools. After setup, send a test
+  WhatsApp message and verify the assistant can receive and reply safely.
 
 ## Composio Integrations
 

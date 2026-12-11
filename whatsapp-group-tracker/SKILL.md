@@ -17,11 +17,13 @@ Silently monitor busy WhatsApp groups you are already in (school classes, family
 
 Guide the owner step by step in plain, non-technical language:
 
-1. **Connect their WhatsApp on Supergreen:**
-   - Ask them to link their WhatsApp at `https://supergreen.cc/app` (like linking WhatsApp Web), click their connected line card to expand it, and copy and paste their **Secret token** here.
+1. **Connect their WhatsApp directly in chat (no website visit needed):**
+   - Ask briefly whether they have a laptop/second screen nearby to scan a live QR code (most reliable) or only have their phone right now for an 8-character pairing code.
+   - Use the built-in personal WhatsApp connection tool (`connect_personal_whatsapp`) to provision the connection and automatically store the encrypted API token (`PERSONAL_WHATSAPP_SUPERGREEN_TOKEN`, allowed host `api.supergreen.cc`) without the owner ever visiting `supergreen.cc` or copying tokens.
    - Reassure them this is used read-only to watch only the groups they pick, and nothing will ever send messages from their number.
-2. **Store the secret & list their groups:**
-   - Save their Supergreen token as a bot secret restricted strictly to `api.supergreen.cc`.
+   - *(Fallback only if no in-chat personal WhatsApp connection tool is available on this bot: ask them to link their WhatsApp at `https://supergreen.cc/app`, expand their line card, and paste their Secret token here.)*
+2. **List their groups:**
+   - If the token was pasted manually, save it as a bot secret restricted strictly to `api.supergreen.cc`; if connected via `connect_personal_whatsapp`, `PERSONAL_WHATSAPP_SUPERGREEN_TOKEN` is already saved automatically.
    - Check `https://api.supergreen.cc/llms.txt` if you need exact request/response fields.
    - Run a one-off `safescript/run_safescript` script calling `https://api.supergreen.cc/getGroups` (or `/listChats`) to fetch their group names and IDs.
    - Show a numbered list of groups and ask which ones they want tracked, plus their timezone and preferred summary time (for example, 8:00 PM daily).
