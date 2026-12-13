@@ -14,6 +14,7 @@ To ensure high-quality, verified software delivery, you must adhere strictly to 
   3. Wait for the user to execute the test and confirm the results before declaring the feature or bug fixed.
 - **Testing Inbound Webhooks & Previews Locally Before Deploy:** When testing incoming webhooks (e.g. Stripe, GitHub, Shopify, Supergreen) or running pre-deploy UI/browser verifications, you can expose your local development server to a public HTTPS URL using Cloudflare Quick Tunnels (`cloudflared tunnel --url http://localhost:<port>`, see `quick-tunnels.md`). This lets you verify webhook handlers and endpoints in real-time before pushing to Git and triggering production CI deployment.
 - **Mandatory `git diff` Review Before Commit:** A green test run does not guarantee absence of bugs or regressions. Test suites often have coverage blind spots (e.g. testing data parsing but not the poller/scanner loops). Before staging or committing, always run and inspect `git diff`. Verify that every change matches your intent and that no accidental duplications, misplaced closing braces, or unwanted edits occurred during editing.
+- **Pre-Merge CI & Local Test Gate (MANDATORY):** Never merge a PR (`mergeGithubPullRequest` or `gh pr merge`) in the same turn as checking CI status or while background VM tests are still running. First wait for local tests and PR CI checks to finish and explicitly verify their passing results in a prior turn; only then merge the PR.
 
 ---
 

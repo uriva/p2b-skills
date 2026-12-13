@@ -38,6 +38,7 @@ Secrets stored via `set_secret`, `create_secret_link`, OAuth, or the Dashboard a
 - The VM env var (`$GITHUB_TOKEN`, `$STRIPE_API_KEY`, etc. — uppercased with dashes/spaces replaced by underscores) holds an **opaque placeholder** (`p2b_sec_...`), **never** the real decrypted value.
 - An external egress proxy automatically swaps the real credential into outbound HTTPS auth headers (including Base64 `Authorization: Basic` for `git`) and URLs **only** when calling hostnames in that secret's `hosts` allowlist.
 - **HTTP request bodies are NEVER substituted** (so secrets cannot be exfiltrated via `POST /gists`, issue comments, or webhooks).
+- **HTTP response scrubbing (`[REDACTED_BY_P2B_VAULT]`):** Prompt2Bot's VM egress proxy scrubs vaulted secret values from inbound HTTP responses, replacing them with `[REDACTED_BY_P2B_VAULT]`. Always use pre-injected VM env vars / vault placeholders instead of fetching secrets over HTTP from external secret managers (e.g. Infisical), and **never** overwrite pre-injected VM env vars from HTTP responses.
 - Standard HTTPS CLIs and SDKs (`gh` repo/PR/issue/API commands, `git clone`/`git push` over HTTPS, `curl`, Deno, Node, Python) work transparently as long as the destination host is in `hosts`:
 
 ```bash
@@ -74,6 +75,7 @@ A vaulted placeholder **cannot** work for:
 - **Always specify ALL required hosts/domains when calling `set_secret` or `create_secret_link`:** Always populate `hosts` with every domain the CLI/SDK will call (e.g. `["api.github.com", "github.com", "uploads.github.com"]` for `GITHUB_TOKEN`, `["api.stripe.com"]` for `STRIPE_API_KEY`, `["eu1.make.com", "eu2.make.com", "us1.make.com"]` for `MAKE_API_TOKEN`). Leaving `hosts` empty means the vaulted secret will not be injected on outbound VM HTTPS calls.
 - **Never hardcode secret values in code or files.** Always read from env vars. Store secrets using `set_secret` / `create_secret_link` so they persist across VM recreations.
 - **Never log or print** env var values containing secrets (especially opted-out raw secrets).
+- **Never fetch vaulted secrets over HTTP or overwrite pre-injected env vars:** Because the VM egress proxy scrubs vaulted values in HTTP responses as `[REDACTED_BY_P2B_VAULT]`, do not pull secrets over HTTP from external secret managers (such as Infisical) or overwrite pre-injected VM env vars with HTTP response values — use the pre-injected VM env vars / vault placeholders directly.
 - **Before asking the user for a secret**, call `list_env_variables` to check what's already stored. Only ask when nothing suitable exists.
 
 ### Troubleshooting:
