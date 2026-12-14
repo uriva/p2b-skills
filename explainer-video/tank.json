@@ -1,0 +1,20 @@
+{
+  "name": "@uriva/p2b-explainer-video",
+  "version": "1.0.0",
+  "repository": "https://github.com/uriva/p2b-skills/tree/main/explainer-video",
+  "description": "Turn any blog post, technical concept, or essay into a crisp 60-90s animated explainer video using single-focus visual beats, cohesive editorial comic-ink illustrations, open-canvas SVG sketches, word-synced upbeat narration, studio-grade AI music, and a dedicated full-screen brand end card (renderable as MP4 or lightweight client-side web player).",
+  "visibility": "public",
+  "skills": {
+    "p2b-explainer-video": "SKILL.md"
+  },
+  "permissions": {
+    "network": {
+      "outbound": []
+    },
+    "filesystem": {
+      "read": [],
+      "write": []
+    },
+    "subprocess": false
+  }
+}
