@@ -28,7 +28,7 @@ Every visual and audio decision obeys six non-negotiable rules:
 
 Before generating assets, check what's available and prefer **zero-cost defaults** unless paid studio quality is requested:
 
-- **Costless Voiceover (default, \$0, no key needed):** `uvx edge-tts` (Microsoft Edge neural voices like `en-US-AndrewMultilingualNeural` or `en-US-BrianMultilingualNeural`, plus `--write-subtitles` for VTT timing) or local open-weights **Kokoro-82M** (`kokoro-onnx`).
+- **Costless Voiceover (default, \$0, no key needed):** `uvx edge-tts` (use monolingual English voices like `en-US-AndrewNeural` or `en-US-BrianNeural`, NOT `*MultilingualNeural` which can misfire into Spanish/Portuguese on short tech clauses like "No loops, no recursion") or local open-weights **Kokoro-82M** (`kokoro-onnx`).
 - **Paid Studio Voiceover + Music + SFX (optional upgrade):** `FAL_KEY` (unified access to ElevenLabs Turbo TTS with character-level timestamps, studio music generation, and sound effects).
 - **Editorial illustrations (when using the Illustrated register):** Built-in image generation tool if available, or `NANO_BANANA_API_KEY` / `GOOGLE_AI_API_KEY` / `FAL_KEY` image endpoints. Always query the provider's live model catalog rather than hardcoding stale model IDs.
 - **Rendering environment:** Linux/macOS with Node.js, Remotion, an available Chromium binary (reuse an existing Playwright Chromium via `--browser-executable` when present), and `ffmpeg`/`ffprobe`.
@@ -49,7 +49,7 @@ Before generating assets, check what's available and prefer **zero-cost defaults
 
 ### Stage 2 — Audio First (Costless or Studio Voiceover, Exact Durations, Music & SFX)
 1. **Generate voiceover per scene/chapter:**
-   - **Costless default:** `uvx edge-tts --voice en-US-AndrewMultilingualNeural --rate="+10%" --text "..." --write-media scene.mp3 --write-subtitles scene.vtt` (zero cost, ~1s per scene).
+   - **Costless default:** `uvx edge-tts --voice en-US-AndrewNeural --rate="+10%" --text "..." --write-media scene.mp3 --write-subtitles scene.vtt` (zero cost; use monolingual `*Neural` voices, not `*MultilingualNeural`, and audition clips before full render).
    - **Paid studio upgrade:** ElevenLabs Turbo via `FAL_KEY` with character-level timestamps. Flatten multi-chunk timestamp blocks before splitting on whitespace and reconcile tokens against the source narration string so words never split (`chatbo t`).
 2. **Measure exact durations with `ffprobe`** and compute each scene's frame budget (`leadIn + audioDuration + breathingHold + transitionOverlap`). Cache per-chapter audio by narration hash so editing one scene only regenerates that clip.
 3. **Add restrained background music + subtle SFX** matched to the piece's mood (major-key warm modern instrumental, ducked under speech, plus light ticks/chimes on key reveals).

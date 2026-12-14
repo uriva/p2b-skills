@@ -6,15 +6,16 @@ When you want natural-sounding technical narration at **zero cost** with no paid
 
 ### Option A: `uvx edge-tts` (recommended zero-cost default)
 - **Zero install & zero cost:** Runs directly via `uvx edge-tts` (requires only `uv` and outbound HTTPS).
-- **Best voices for engineering explainers:**
-  - `en-US-AndrewMultilingualNeural` — warm, calm, articulate, natural cadence (great default).
-  - `en-US-BrianMultilingualNeural` — crisp, slightly deeper technical narrator.
-  - `en-US-EmmaMultilingualNeural` — clear, lightly upbeat female narrator.
-- **Command (per scene, with VTT timings):**
+- **Best voices for engineering explainers (CRITICAL: use monolingual `*Neural`, NOT `*MultilingualNeural`):**
+  - `en-US-AndrewNeural` — warm, calm, articulate, natural cadence (great default).
+  - `en-US-BrianNeural` — crisp, casual, approachable technical narrator.
+  - `en-US-AriaNeural` / `en-US-JennyNeural` — clear female narrators.
+  - **Gotcha:** Avoid `*MultilingualNeural` voices for English-only technical scripts — their per-clause language detector can misfire into Spanish or Portuguese on short code phrases (e.g., `"No loops, no recursion..."`). Always audition generated clips before running the full video encode.
+- **Command (per scene, run scenes in parallel with `ThreadPoolExecutor`):**
   ```bash
   uvx edge-tts \
-    --voice en-US-AndrewMultilingualNeural \
-    --rate="+10%" \
+    --voice en-US-AndrewNeural \
+    --rate="+12%" \
     --text "Does removing half the language make real backends simpler?" \
     --write-media public/vo/01-question.mp3 \
     --write-subtitles public/vo/01-question.vtt
