@@ -1,6 +1,8 @@
 # Visual Grammar, Remotion Rendering & Client-Side Playback
 
-## 1. Cohesive Single-Focus Illustration Prompting
+## 1. Cohesive Single-Focus Illustration Prompting & Latest-Model Selection
+
+Always query the provider's live model catalog before generating images so you pick the newest active image generation model (e.g., `models/gemini-nano-banana-3` on Google AI Studio or `google/nano-banana-3` on fal.ai — check `GET https://generativelanguage.googleapis.com/v1beta/models?key=$NANO_BANANA_API_KEY&pageSize=200` or `GET https://api.fal.ai/v1/models?q=nano-banana` and pick the highest non-lite generation):
 
 Lock one base style block per video so every generated illustration blends into the exact same visual world:
 - **Canvas match:** Explicitly name the exact background hex (e.g., `#070B14` dark obsidian, `#0B1512` deep forest, `#14100C` warm espresso) and ask for **plenty of clean negative space** around a single centered subject.

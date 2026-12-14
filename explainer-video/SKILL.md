@@ -28,8 +28,9 @@ Every visual and audio decision obeys six non-negotiable rules:
 
 Before generating assets or promising a render, check existing environment variables for available keys and request any missing credentials through a secure secret link rather than asking the user to paste keys in chat:
 
-- **Voiceover + word timestamps + studio music + SFX:** `FAL_KEY` (unified access to ElevenLabs TTS with character-level timestamps, ElevenLabs Music / Lyria / Stable Audio for studio background beds, and ElevenLabs Sound Effects).
-- **Editorial illustrations:** Built-in image generation tool if available, or `GOOGLE_AI_API_KEY` / `NANO_BANANA_API_KEY` (Gemini image generation) or `FAL_KEY` image endpoints.
+- **Voiceover + word timestamps + studio music + SFX:** `FAL_KEY` (unified access to ElevenLabs TTS with character-level timestamps, studio music generation, and sound effects).
+- **Editorial illustrations:** Built-in image generation tool if available, or `NANO_BANANA_API_KEY` / `GOOGLE_AI_API_KEY` (Gemini image generation) or `FAL_KEY` image endpoints.
+- **Always use the latest generation models:** Never hardcode stale generation IDs. Before generating assets, dynamically query the provider's live model catalog (`GET https://generativelanguage.googleapis.com/v1beta/models?key=...` or `GET https://api.fal.ai/v1/models?...`) and pick the latest active generation for illustrations (e.g., Nano Banana 3 / newest Gemini image model), TTS, and music.
 - **Rendering environment:** A persistent Linux VM with Node.js, Remotion, and `ffmpeg`/`ffprobe` (for MP4 rendering), or static build integration (for client-side web playback).
 
 Always verify active endpoint names and credentials with a lightweight check before running a full batch.
