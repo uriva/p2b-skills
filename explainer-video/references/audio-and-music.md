@@ -1,6 +1,32 @@
-# Audio, Word Timestamps & Studio Background Music
+# Audio, Costless & Studio Voiceover, Timestamps & Music
 
-## 1. ElevenLabs TTS with Exact Character-Level Timestamps (fal.ai)
+## 0. Costless Neural Voiceover (Default, $0, Zero API Key)
+
+When you want natural-sounding technical narration at **zero cost** with no paid API key required, use Microsoft Edge's neural TTS via `uvx edge-tts` (instant, no weights download) or local open-weights **Kokoro-82M**:
+
+### Option A: `uvx edge-tts` (recommended zero-cost default)
+- **Zero install & zero cost:** Runs directly via `uvx edge-tts` (requires only `uv` and outbound HTTPS).
+- **Best voices for engineering explainers:**
+  - `en-US-AndrewMultilingualNeural` — warm, calm, articulate, natural cadence (great default).
+  - `en-US-BrianMultilingualNeural` — crisp, slightly deeper technical narrator.
+  - `en-US-EmmaMultilingualNeural` — clear, lightly upbeat female narrator.
+- **Command (per scene, with VTT timings):**
+  ```bash
+  uvx edge-tts \
+    --voice en-US-AndrewMultilingualNeural \
+    --rate="+10%" \
+    --text "Does removing half the language make real backends simpler?" \
+    --write-media public/vo/01-question.mp3 \
+    --write-subtitles public/vo/01-question.vtt
+  ```
+- **Prosody tips:** Use clean punctuation (commas and periods) for natural pacing, spell tricky identifiers phonetically only if mispronounced (test once and listen/check), and generate one MP3 per scene so you can measure each clip with `ffprobe` and set each Remotion scene's exact `durationInFrames`.
+
+### Option B: Local Kokoro-82M (`kokoro-onnx` / `kokoro`)
+- **100% offline & costless** (~300 MB ONNX model download once). Great when running in an air-gapped environment or batch-rendering hundreds of clips without external requests.
+
+---
+
+## 1. Paid Studio Upgrade: ElevenLabs TTS with Exact Character-Level Timestamps (fal.ai)
 
 Using fal.ai's ElevenLabs Turbo TTS endpoint returns both the spoken MP3 and exact character-level start/end timestamps in a single request — no separate Whisper pass and zero spelling drift on technical identifiers (`OpenAPI`, `llms.txt`, `Safescript`, domain names).
 
@@ -61,17 +87,15 @@ function charTimestampsToWords(timestampBlocks, leadInSec, fps) {
 
 Measure each MP3's true duration with `ffprobe` (`-show_entries format=duration`), add tight `leadInSec` (`~0.20s`), `tailSec` (`~0.35s`, `~0.65s` before the closing brand card), plus transition overlap (`transitionFrames / fps`) on non-final chapters.
 
-## 3. Studio-Grade Background Music & UI SFX
+## 3. Background Music, Subtle SFX & Ducking
 
-**Never use raw Python sine-wave synthesis for background music** — it sounds flat and amateur, and minor-key pads read as morbid.
-
-Instead, generate real studio-grade instrumental stems using active audio models on `fal.ai` (discover via `GET https://api.fal.ai/v1/models?category=text-to-audio`):
-- **Music beds:** ElevenLabs Music (`fal-ai/elevenlabs/music` or `elevenlabs/music/v2.5`), Google Lyria (`fal-ai/lyria2`, `fal-ai/lyria3/pro`), or Stable Audio (`fal-ai/stable-audio-25/text-to-audio`).
+For paid studio polish, generate instrumental stems using active audio models on `fal.ai` (discover via `GET https://api.fal.ai/v1/models?category=text-to-audio`):
+- **Music beds:** ElevenLabs Music (`fal-ai/elevenlabs/music`), Google Lyria (`fal-ai/lyria2`, `fal-ai/lyria3/pro`), or Stable Audio (`fal-ai/stable-audio-25/text-to-audio`).
   - **Prompting guidance:** Specify *instrumental only, no vocals, no heavy drums, bright modern minimalist electronic / indie-acoustic tech explainer groove, warm major key, steady 108–118 BPM, light plucked guitars/marimba/soft Rhodes, curious and optimistic mood, clean loopable rhythm, leaves plenty of midrange space for voiceover*.
-  - Generate 2–3 distinct mood beds (e.g., bright-tech, warm-editorial, playful-curious) and reuse them across compatible posts for cohesive series identity.
-- **UI & beat-switch SFX:** Use `fal-ai/elevenlabs/sound-effects/v2` (or v3) for crisp, subtle organic ticks, soft confirmation chimes, and gentle mute/block taps (`0.15–0.35s` each).
+- **Zero-cost fallback (no music API key):** Use a curated royalty-free warm major-key instrumental stem, or a very quiet, tasteful major9 ambient bed + crisp harmonic pluck chimes synced to scene transitions and `PROVEN`/`PASS` beats (never loud raw sine waves or gloomy minor-key drones).
+- **UI & beat-switch SFX:** Use `fal-ai/elevenlabs/sound-effects/v2` (or crisp synthesized harmonic plucks/soft thumps) for subtle ticks and confirmation chimes (`0.15–0.35s` each).
 - **Mixing & loudness:**
   - Voiceover at `1.0` volume.
-  - Background music ducked to `0.10–0.15` under speech, swelling smoothly to `0.22–0.28` during the dedicated 2.5s closing brand card before fading to `0`.
+  - Background music ducked to `0.10–0.16` under speech, swelling gently during the dedicated ~2.5s closing brand card before fading to `0`.
   - SFX at `0.25–0.38` volume, triggered strictly on meaningful visual switches (never spam every frame).
   - Verify final MP4 levels with `ffmpeg -i out.mp4 -af volumedetect -f null /dev/null`: target `-22` to `-16 dB` mean, `max_volume < -1.0 dB` (zero clipping).

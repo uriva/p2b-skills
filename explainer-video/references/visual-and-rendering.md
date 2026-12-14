@@ -1,6 +1,21 @@
-# Visual Grammar, Remotion Rendering & Client-Side Playback
+# Visual Grammar, Remotion Rendering & Web Playback
 
-## 1. Cohesive Single-Focus Illustration Prompting & Latest-Model Selection
+## 0. Technical / Developer Product Visual Grammar (Text + Code + Metrics)
+
+For developer tools, languages, APIs, and architecture case studies, structured typography and real artifacts communicate faster than abstract illustrations — and stay 100% legible even when watched muted on a landing page or social feed:
+
+- **Consistent shell (`SceneShell`):** Subtle technical grid (`64px` low-opacity lines), top-left chapter index (`01 — THE QUESTION`), top-right brand domain watermark, and a 3px bottom timeline progress bar.
+- **Typographic hierarchy:** Display headlines at `56–70px` monospace, subtitles and bottom takeaways at `24–30px` sans, code and terminal rows at `18–21px` monospace (always legible even in a 700px-wide web embed).
+- **High-signal developer patterns:**
+  - **Animated strikethrough chips** for removed complexity (`for`, `while`, `try/catch`, `async/await`).
+  - **Side-by-side metric comparison cards** with animated horizontal bars + bold delta badge (`-25%`, `-35%`) + bottom stat strip.
+  - **Before/after code windows** (`WindowCard` with red/emerald status dot, filename, LOC badge, real code — use `<div>` per line rather than `inline-block` spans inside `<pre>` to prevent horizontal overflow on highlighted diff lines).
+  - **Verification & test-runner consoles** where each row transitions cleanly from `SCAN` → `PROVEN` or `ok testAdd (cached)` with truncated SHA-256 hashes.
+- **Landing-page embed pattern:** Wrap the `<video poster="/explainer-poster.png">` in the same window chrome as the site's code blocks, show a clean Play button overlay before first playback, include a direct MP4 download link, and render a **clickable chapter-jump strip** underneath using each scene's exact start timestamp (`startFrame / fps`).
+
+---
+
+## 1. Editorial Illustration Prompting & Latest-Model Selection
 
 Always query the provider's live model catalog before generating images so you pick the newest active image generation model (e.g., `models/gemini-nano-banana-3` on Google AI Studio or `google/nano-banana-3` on fal.ai — check `GET https://generativelanguage.googleapis.com/v1beta/models?key=$NANO_BANANA_API_KEY&pageSize=200` or `GET https://api.fal.ai/v1/models?q=nano-banana` and pick the highest non-lite generation):
 
@@ -36,7 +51,7 @@ Append a standalone `~75–80 frame` (`2.5s @ 30fps`) sequence after the final s
 
 1. **Always inspect stills before rendering full MP4s:** Render 4–6 stills (`remotion still ... --frame=N`) across illustrations, SVG beats, and the end card (~0.4s/still once bundled) and visually inspect every still.
 2. **Clear webpack cache whenever `public/` assets change:** Remotion aggressively caches `public/` files across runs — run `rm -rf node_modules/.cache` before rendering after swapping audio or image assets.
-3. **Linux Chrome Headless Shell extraction quirk:** If Remotion downloads `chromium-headless-shell-linux-x64-*.zip` into `node_modules/.remotion/chrome-headless-shell/` and exits early without unpacking, unzip it manually into `linux64/`, `chmod +x chrome-headless-shell`, and pass `--browser-executable=...`.
+3. **Linux Chromium discovery & Headless Shell quirk:** If Playwright Chromium is already installed (e.g., `~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome`), pass `--browser-executable=<path> --chrome-mode=chrome-for-testing` directly to `remotion still` / `remotion render` — it's faster and avoids headless-shell download/unpack bugs. Otherwise, if Remotion downloads `chromium-headless-shell-linux-x64-*.zip` into `node_modules/.remotion/chrome-headless-shell/` and exits early without unpacking, unzip it manually into `linux64/`, `chmod +x chrome-headless-shell`, and pass `--browser-executable=...`.
 4. **Concurrency & web-ready MP4 encoding:** Use `--concurrency=4` (avoids EPIPE crashes), `--crf=22` for 1080p masters (or `scale=1280:720 -crf 27 -b:a 64k -ac 1` for compact ~2–3 MB web MP4s), and always remux with `ffmpeg -c copy -movflags +faststart` so browsers start playback immediately.
 
 ## 5. Lightweight Client-Side Web Player (for Large Blogs)
