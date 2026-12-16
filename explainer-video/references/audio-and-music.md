@@ -1,102 +1,90 @@
-# Audio, Costless & Studio Voiceover, Timestamps & Music
+# Audio, Trimmed Speech Pacing, Timestamps & Music
 
 ## 0. Costless Neural Voiceover (Default, $0, Zero API Key)
 
-When you want natural-sounding technical narration at **zero cost** with no paid API key required, use Microsoft Edge's neural TTS via `uvx edge-tts` (instant, no weights download) or local open-weights **Kokoro-82M**:
+When you want natural narration at **zero cost** with no paid API key required, use Microsoft Edge's neural TTS via `uvx edge-tts` or local open-weights **Kokoro-82M**:
 
 ### Option A: `uvx edge-tts` (recommended zero-cost default)
-- **Zero install & zero cost:** Runs directly via `uvx edge-tts` (requires only `uv` and outbound HTTPS).
-- **Best voices for engineering explainers (CRITICAL: use monolingual `*Neural`, NOT `*MultilingualNeural`):**
-  - `en-US-AndrewNeural` — warm, calm, articulate, natural cadence (great default).
-  - `en-US-BrianNeural` — crisp, casual, approachable technical narrator.
+- **Best voices (CRITICAL: use monolingual `*Neural`, NOT `*MultilingualNeural`):**
+  - `en-US-AndrewNeural` — warm, calm, articulate, natural cadence.
+  - `en-US-BrianNeural` — crisp, casual, approachable narrator.
   - `en-US-AriaNeural` / `en-US-JennyNeural` — clear female narrators.
-  - **Gotcha:** Avoid `*MultilingualNeural` voices for English-only technical scripts — their per-clause language detector can misfire into Spanish or Portuguese on short code phrases (e.g., `"No loops, no recursion..."`). Always audition generated clips before running the full video encode.
-- **Command (per scene, run scenes in parallel with `ThreadPoolExecutor`):**
+  - **Gotcha:** Avoid `*MultilingualNeural` voices for English-only scripts — per-clause language detection can misfire into Spanish/Portuguese on short phrases.
+- **Command (per chapter):**
   ```bash
   uvx edge-tts \
     --voice en-US-AndrewNeural \
-    --rate="+12%" \
-    --text "Does removing half the language make real backends simpler?" \
-    --write-media public/vo/01-question.mp3 \
-    --write-subtitles public/vo/01-question.vtt
+    --rate="+7%" \
+    --text "..." \
+    --write-media audio/ch01.mp3 \
+    --write-subtitles audio/ch01.vtt
   ```
-- **Prosody tips:** Use clean punctuation (commas and periods) for natural pacing, spell tricky identifiers phonetically only if mispronounced (test once and listen/check), and generate one MP3 per scene so you can measure each clip with `ffprobe` and set each Remotion scene's exact `durationInFrames`.
 
 ### Option B: Local Kokoro-82M (`kokoro-onnx` / `kokoro`)
-- **100% offline & costless** (~300 MB ONNX model download once). Great when running in an air-gapped environment or batch-rendering hundreds of clips without external requests.
+- **100% offline & costless** (~300 MB ONNX model download once).
 
 ---
 
-## 1. Paid Studio Upgrade: ElevenLabs TTS with Exact Character-Level Timestamps (fal.ai)
+## 1. Studio Upgrade: ElevenLabs TTS with Exact Character Timestamps (`FAL_KEY`)
 
-Using fal.ai's ElevenLabs Turbo TTS endpoint returns both the spoken MP3 and exact character-level start/end timestamps in a single request — no separate Whisper pass and zero spelling drift on technical identifiers (`OpenAPI`, `llms.txt`, `Safescript`, domain names).
+Using fal.ai's ElevenLabs TTS endpoint returns both the MP3 and exact character-level timestamps in one request — zero Whisper pass and zero spelling drift:
+- **Endpoint:** `https://fal.run/fal-ai/elevenlabs/tts/turbo-v2.5` (or discover active endpoints via `GET https://api.fal.ai/v1/models?category=text-to-audio`).
+- **Voice:** Warm, articulate, lightly upbeat narrator (e.g., `Matilda`, `Jessica`, `Liam`, or `Chris`).
+- **Settings:** `stability: 0.35–0.42`, `similarity_boost: 0.78`, `speed: 1.05–1.08` (max `~1.10`, NEVER rushing at `1.15–1.18+`; or record at `1.0` and apply clean pitch-preserved `atempo=1.06–1.08` in ffmpeg), `timestamps: true`.
+- **Per-chapter generation & caching:** Generate one MP3 per chapter (`ch01.mp3`, `ch02.mp3`, ...) and cache by `(narration, voice, speed)`.
 
-Recommended narration parameters for crisp, lightly upbeat engineering explainers:
-- **Endpoint:** `https://fal.run/fal-ai/elevenlabs/tts/turbo-v2.5` (discover active endpoints dynamically via `GET https://api.fal.ai/v1/models?category=text-to-audio` if needed).
-- **Voice:** Warm, articulate, slightly energetic narrator (e.g., `Liam` or `Chris` — avoid deep/solemn voices unless the topic explicitly calls for gravity).
-- **Settings:** `stability: 0.35–0.40` (natural inflection without melodrama), `similarity_boost: 0.78`, `speed: 1.15–1.20`, `timestamps: true`.
-- **Per-chapter generation & caching:** Generate one MP3 per chapter (`01-hook.mp3`, `02-tension.mp3`, ...) and cache against `(narration, voice, speed)`. Editing one scene only regenerates that single file in ~2 seconds.
+---
 
 ## 2. Flattening Multi-Chunk Character Timestamps (CRITICAL)
 
-ElevenLabs may split a chapter's `timestamps` array into multiple blocks mid-word (e.g., `"chatbo"` in block 0 and `"t"` in block 1, or `"V"` and `"M"`). Always:
-1. **Concatenate all blocks first** into flat `chars[]`, `starts[]`, `ends[]` arrays before splitting on whitespace.
-2. **Reconcile against `scene.narration.split(/\s+/)`** so any token split across punctuation or chunk boundaries merges back cleanly while preserving the first character's `startSec` and the last character's `endSec`.
+ElevenLabs may split a chapter's `timestamps` array into multiple blocks mid-word (`"chatbo"` + `"t"`). Always:
+1. Concatenate all blocks into flat `chars[]`, `starts[]`, `ends[]` arrays BEFORE splitting on whitespace.
+2. Reconcile tokens against `narration.trim().split(/\s+/)` so tokens never split mid-word while keeping exact first-char `startSec` and last-char `endSec`.
 
-```js
-function charTimestampsToWords(timestampBlocks, leadInSec, fps) {
-  const chars = [], starts = [], ends = [];
-  for (const b of timestampBlocks) {
-    for (let i = 0; i < (b.characters?.length ?? 0); i++) {
-      chars.push(b.characters[i]);
-      starts.push(b.character_start_times_seconds?.[i] ?? 0);
-      ends.push(b.character_end_times_seconds?.[i] ?? 0);
-    }
-  }
-  const words = [];
-  let cur = "", wStart = null, wEnd = null;
-  for (let i = 0; i < chars.length; i++) {
-    if (/\s/.test(chars[i])) {
-      if (cur) {
-        words.push({
-          word: cur,
-          startSec: Number((wStart + leadInSec).toFixed(3)),
-          endSec: Number((wEnd + leadInSec).toFixed(3)),
-          startFrame: Math.round((wStart + leadInSec) * fps),
-          endFrame: Math.round((wEnd + leadInSec) * fps),
-        });
-        cur = ""; wStart = null; wEnd = null;
-      }
-    } else {
-      if (wStart === null) wStart = starts[i];
-      wEnd = ends[i];
-      cur += chars[i];
-    }
-  }
-  if (cur) {
-    words.push({
-      word: cur,
-      startSec: Number((wStart + leadInSec).toFixed(3)),
-      endSec: Number((wEnd + leadInSec).toFixed(3)),
-      startFrame: Math.round((wStart + leadInSec) * fps),
-      endFrame: Math.round((wEnd + leadInSec) * fps),
-    });
-  }
-  return words;
-}
-```
+---
 
-Measure each MP3's true duration with `ffprobe` (`-show_entries format=duration`), add tight `leadInSec` (`~0.20s`), `tailSec` (`~0.35s`, `~0.65s` before the closing brand card), plus transition overlap (`transitionFrames / fps`) on non-final chapters.
+## 3. Speech-Bound Trimming & Deterministic Segment-End Pacing (CRITICAL BUG FIX)
 
-## 3. Background Music, Subtle SFX & Ducking
+**NEVER schedule chapters using raw `ffprobe format=duration` + `leadIn + tailSec + overlapSec`.**
 
-For paid studio polish, generate instrumental stems using active audio models on `fal.ai` (discover via `GET https://api.fal.ai/v1/models?category=text-to-audio`):
-- **Music beds:** ElevenLabs Music (`fal-ai/elevenlabs/music`), Google Lyria (`fal-ai/lyria2`, `fal-ai/lyria3/pro`), or Stable Audio (`fal-ai/stable-audio-25/text-to-audio`).
-  - **Prompting guidance:** Specify *instrumental only, no vocals, no heavy drums, bright modern minimalist electronic / indie-acoustic tech explainer groove, warm major key, steady 108–118 BPM, light plucked guitars/marimba/soft Rhodes, curious and optimistic mood, clean loopable rhythm, leaves plenty of midrange space for voiceover*.
-- **Zero-cost fallback (no music API key):** Use a curated royalty-free warm major-key instrumental stem, or a very quiet, tasteful major9 ambient bed + crisp harmonic pluck chimes synced to scene transitions and `PROVEN`/`PASS` beats (never loud raw sine waves or gloomy minor-key drones).
-- **UI & beat-switch SFX:** Use `fal-ai/elevenlabs/sound-effects/v2` (or crisp synthesized harmonic plucks/soft thumps) for subtle ticks and confirmation chimes (`0.15–0.35s` each).
-- **Mixing & loudness:**
-  - Voiceover at `1.0` volume.
-  - Background music ducked to `0.10–0.16` under speech, swelling gently during the dedicated ~2.5s closing brand card before fading to `0`.
-  - SFX at `0.25–0.38` volume, triggered strictly on meaningful visual switches (never spam every frame).
-  - Verify final MP4 levels with `ffmpeg -i out.mp4 -af volumedetect -f null /dev/null`: target `-22` to `-16 dB` mean, `max_volume < -1.0 dB` (zero clipping).
+Why raw-duration scheduling breaks explainers:
+1. TTS engines inject unpredictable leading (`0.03–0.12s`) and trailing (`0.15–0.85s+`) dead air per clip. Adding fixed `tailSec + leadInSec` on top creates erratic 1.4–1.5s awkward stalls on some chapters while other chapters snap in abruptly.
+2. Subtracting visual `transitionFrames` from `cursorFrame` without compensating the speech clock collapses pauses to near-zero (or slices off the breathing hold before the closing end card).
+3. TTS models can also insert `0.9–1.2s` mid-chapter sentence silences that sound longer than actual chapter breaks.
+
+### Mandatory Speech-Clock Pipeline (Exact Algorithm)
+1. **Trim every raw clip to speech bounds FIRST:**
+   - With word timestamps (`firstS = words[0].s`, `lastE = words[words.length - 1].e`):
+     ```js
+     const trimStart = Math.max(0, firstS - 0.04);
+     const trimEnd = Math.min(rawDur, lastE + 0.08);
+     const rawClipDur = trimEnd - trimStart;
+     ```
+   - Without word timestamps (e.g., plain `edge-tts` without `.vtt` parse): detect exact speech bounds with `ffmpeg -i raw.mp3 -af silencedetect=noise=-38dB:d=0.05 -f null -` and trim `[firstNonSilent - 0.04, lastNonSilent + 0.08]`.
+   - Render each trimmed clip to 48 kHz stereo WAV (`ffmpeg -ss trimStart -t rawClipDur -af "atempo=...,highpass=f=80"`), then measure `clipDur` with `ffprobe` and rescale word timestamps by `scale = clipDur / rawClipDur`.
+2. **Schedule directly on a master speech clock:**
+   - Choose one explicit, uniform inter-chapter speech gap:
+     - Default natural, calm conversational pace (`~1.05x–1.08x`, max `~1.10x`; NEVER rush at `1.15x–1.18x+`): **`TARGET_SPEECH_GAP = 1.05s`** (range `1.00–1.25s`, yielding a clean, consistent `~1.0–1.5s` acoustic pause on `silencedetect` between chapters so none sound clipped or rushed).
+     - Tight-gap kinetic mode (only if explicitly requested, e.g., `aliceandbot.com`): **`TARGET_SPEECH_GAP = 0.42s`**.
+   - Place each clip so true `nextFirstWordStart - prevLastWordEnd === TARGET_SPEECH_GAP` (exact to ±15 ms):
+     ```js
+     // Pad already included inside trimmed clips:
+     // prevTrail = (trimEnd - lastE) * scale, nextLead = (firstS - trimStart) * scale
+     const clipGap = Math.max(0, TARGET_SPEECH_GAP - prevTrail - nextLead);
+     speechStart[i] = speechEnd[i - 1] + clipGap;
+     ```
+   - Place visual chapter boundaries mid-gap (`chapterStart = speechStart - gap/2`) — NEVER subtract visual transition frames from `speechStart` or from the final chapter's post-speech hold (`END_CARD_HOLD = 2.6–2.9s` after `lastWordEnd`).
+3. **Assert gaps programmatically before rendering video:**
+   - Log every `ch[i] -> ch[i+1]` true speech gap (`nextFirstWordGlobal - prevLastWordGlobal`) and fail the build if any gap deviates outside `[TARGET - 0.08, TARGET + 0.08]`.
+   - Also run `ffmpeg -i vo_norm.wav -af silencedetect=noise=-38dB:d=0.15 -f null -` to confirm zero accidental 1.2s+ dead-air holes inside or between chapters.
+
+---
+
+## 4. Background Music, Synced SFX & Loudness
+
+- **Voiceover normalization:** Mix trimmed VO clips via `adelay` + `amix=normalize=0`, then apply `loudnorm=I=-16:TP=-1.5:LRA=11` so speech stays warm, even, and punchy.
+- **Music bed:**
+  - **Zero-cost crisp option (proven on `aliceandbot.com`):** Synthesize a clean, warm major-key plucked marimba/rhodes arpeggio bed (`C -> Am -> F -> G` at `116–128 BPM`) directly in Node PCM, swelling `1.5x` gently during the end card and fading cleanly to `0`. Zero dull drones, zero licensing issues, exact duration match.
+  - **Studio AI option (`FAL_KEY`):** ElevenLabs Music (`fal-ai/elevenlabs/music`) or Lyria (`fal-ai/lyria2`), prompted for *instrumental only, bright modern minimalist tech explainer groove, warm major key, 112–120 BPM, light plucked guitars/marimba, plenty of midrange space for voiceover*, ducked to `0.10–0.15` under speech and swelling gently on the end card.
+- **Beat-switch SFX:** Subtle filtered air-whoosh + crisp soft pop (`0.18–0.24s`) triggered on real beat transitions (slightly louder on chapter switches, softer on sub-beats) — never spam every animation tick.
+- **Final loudness check:** Run `ffmpeg -i out.mp4 -af volumedetect -f null /dev/null` — target `-20` to `-15 dB` mean, `max_volume < -1.0 dB` (zero clipping).

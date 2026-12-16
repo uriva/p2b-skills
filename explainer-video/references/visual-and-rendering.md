@@ -1,68 +1,88 @@
-# Visual Grammar, Remotion Rendering & Web Playback
+# Visual Storytelling, Kinetic Whiteboard Architecture & Rendering
 
-## 0. Technical / Developer Product Visual Grammar (Text + Code + Metrics)
+## 0. Anti-Cookie-Cutter Rule (CRITICAL)
 
-For developer tools, languages, APIs, and architecture case studies, structured typography and real artifacts communicate faster than abstract illustrations — and stay 100% legible even when watched muted on a landing page or social feed:
+NEVER build an explainer by feeding strings into a shared library of generic diagram templates (`sketch-trio`, `sketch-block`, `sketch-beam`, `sketch-arc`, `sketch-flip`, or swapping text inside identical boxes across posts) and never default every post to the same dark feathered AI-image template.
 
-- **Consistent shell (`SceneShell`):** Subtle technical grid (`64px` low-opacity lines), top-left chapter index (`01 — THE QUESTION`), top-right brand domain watermark, and a 3px bottom timeline progress bar.
-- **Typographic hierarchy:** Display headlines at `56–70px` monospace, subtitles and bottom takeaways at `24–30px` sans, code and terminal rows at `18–21px` monospace (always legible even in a 700px-wide web embed).
-- **High-signal developer patterns:**
-  - **Animated strikethrough chips** for removed complexity (`for`, `while`, `try/catch`, `async/await`).
-  - **Side-by-side metric comparison cards** with animated horizontal bars + bold delta badge (`-25%`, `-35%`) + bottom stat strip.
-  - **Before/after code windows** (`WindowCard` with red/emerald status dot, filename, LOC badge, real code — use `<div>` per line rather than `inline-block` spans inside `<pre>` to prevent horizontal overflow on highlighted diff lines).
-  - **Verification & test-runner consoles** where each row transitions cleanly from `SCAN` → `PROVEN` or `ok testAdd (cached)` with truncated SHA-256 hashes.
-- **Landing-page embed pattern:** Wrap the `<video poster="/explainer-poster.png">` in the same window chrome as the site's code blocks, show a clean Play button overlay before first playback, include a direct MP4 download link, and render a **clickable chapter-jump strip** underneath using each scene's exact start timestamp (`startFrame / fps`).
+Every 3–6 second beat MUST have its own **story-specific visual prop, physical metaphor, or real UI interaction** that dramatizes the exact sentence being spoken:
+- False choice / tradeoff → literal tilting seesaw balancing two hand-drawn cards.
+- Spam flood vs locked inbox → swarming envelopes slamming into a bolted inbox door.
+- Ad monopoly rent → cash bills flying into a giant tollbooth gatekeeper.
+- Escrow / refundable deposit → coin dropping into a transparent escrow vault that forks into two animated paths (`DECLINE → KEEP $0.25` vs `INTERESTED → INSTANT REFUND → UNLOCK`).
+- Obsolete gatekeeper (e.g., CAPTCHA) → grid tiles auto-checking in 0.14s followed by a tilted red `OBSOLETE!` stamp slamming down.
+
+If two consecutive beats share the same composition geometry, redesign one.
 
 ---
 
-## 1. Editorial Illustration Prompting & Latest-Model Selection
+## 1. Register A (Default for Essays & Product Theses): Kinetic Whiteboard SVG (`aliceandbot.com` Pattern)
 
-Always query the provider's live model catalog before generating images so you pick the newest active image generation model (e.g., `models/gemini-nano-banana-3` on Google AI Studio or `google/nano-banana-3` on fal.ai — check `GET https://generativelanguage.googleapis.com/v1beta/models?key=$NANO_BANANA_API_KEY&pageSize=200` or `GET https://api.fal.ai/v1/models?q=nano-banana` and pick the highest non-lite generation):
+Proven on `aliceandbot.com`, this register stays bright, memorable, endlessly customizable, fast to render, and readable muted on any feed:
 
-Lock one base style block per video so every generated illustration blends into the exact same visual world:
-- **Canvas match:** Explicitly name the exact background hex (e.g., `#070B14` dark obsidian, `#0B1512` deep forest, `#14100C` warm espresso) and ask for **plenty of clean negative space** around a single centered subject.
-- **Editorial / comic-ink craft:** Bold ink outlines, subtle halftone dot shading, 1–2 focal accent hues, simple instantly readable silhouette.
-- **Hard negative rules:** *Strictly no text, no letters, no numbers, no logos, no UI cards, no speech-bubble text, no photorealistic human faces.*
-- **Vary palettes on personal blogs:** Keep brand blogs anchored to brand colors; on personal blogs, pick a fresh harmonious palette per essay (obsidian + amber/terracotta, forest + mint/gold, indigo + coral, slate + cyan) so the archive feels curated rather than templated.
+- **Canvas:** Warm sunlit paper gradient (`#fffefb → #faf6ec`), subtle `34px` dot-grid (`rgba(35,33,30,0.065)`), soft pastel corner radial glows (no expensive CSS blur filters!), rounded subtle outer border frame.
+- **Ink & Cards:** Crisp `#23211e` thick-ink outlines (`4.5–6px`), hard offset shadows (`+9px, +9px`, `rgba(35,33,30,0.12)`), warm pastel fills (`#fef3d6` gold, `#e3f4fa` cyan, `#e0f7ec` mint, `#fde6e5` coral/red, `#f0ebfc` plum).
+- **Typography:**
+  - Expressive hand-lettered display headlines (`Caveat` 700, `64–78px`) over a rounded pastel highlighter bar (`headlineBanner`).
+  - Friendly annotation labels (`Patrick Hand`, `24–36px`) and crisp bold sans (`Plus Jakarta Sans`) for bottom caption pills (`rgba(35,33,30,0.94)` dark pill with `#fdfcf7` 25px bold text).
+  - Top chrome: minimal top-left chapter pill (`01 · THE PROBLEM`) + top-right site/brand pill (`uriv.me`), plus a thin `6px` bottom gradient progress bar.
+- **Kinetic Motion Discipline:**
+  - Every beat enters briskly (`0.32–0.36s` `easeOutBack` spring from varied directions: `right`, `left`, `bottom`, `top`) and whooshes out cleanly in its last `0.22–0.24s` (`easeIn`).
+  - Inside each beat, tie physical micro-animations to exact spoken keyword times (`lt`, `wordTime(ch, "keyword")`): stamps slamming down, coins flying along Bézier arcs, counters ticking, scales tipping, cards sliding apart.
+  - Keep `1` clear focal action per beat — never crowd 4 unrelated widgets onto one screen.
 
-## 2. Seamless Canvas Integration & Single-Focus `BeatStage`
+---
 
-- **Radial edge feathering:** Never drop a dark illustration into a sharp bordered rectangle. Apply:
+## 2. Register B: Real Product UI / Technical Proof (When Demoing a Live Dev Tool)
+
+Use only when actually showcasing a live interface, real agent chat, or benchmark (never for conceptual essays):
+- Mirror the product's exact palette, fonts, and window chrome.
+- Show real interface flows, actual agent conversations, or real before/after comparisons with legible `18–21px` code/text (always use `<div>` per line rather than `inline-block` spans inside `<pre>`).
+- Keep the same **core-idea rule**: never read out raw schemas or protocol headers unless the code itself IS the story.
+
+---
+
+## 3. Register C: Editorial Illustrated (Optional Accent for Personal Essays)
+
+Only use AI-generated illustrations when bespoke art adds emotion that kinetic SVG cannot:
+- Query live model catalogs before generating; never hardcode stale model IDs.
+- Lock one shared style block matching the exact canvas hex, **strictly zero text/letters/numbers/logos inside the image**, and feather edges invisibly with:
   ```css
   border-radius: 28px;
   mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, black 48%, transparent 96%);
-  -webkit-mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, black 48%, transparent 96%);
   ```
-  combined with a subtle slow Ken Burns drift (`scale: 1.0 → 1.045`).
-- **One visual beat at a time (`BeatStage`):** Wrap each 3–6s beat inside a stage component that crossfades cleanly (`6–8 frames`) from the previous visual to the next on `cueFrame(scene, /keyword/i, fallbackFraction)`. When Beat B enters, Beat A exits — never accumulate a cluttered screen of 4 simultaneous boxes.
-- **Open-canvas SVG sketches:** For mechanisms (network proxies, bypass arcs, pipeline filters, counters, morphs), draw clean thick-stroke SVG paths (`strokeWidth: 4–6`) floating directly on the open canvas with at most 2–4 word labels.
-- **Orphan-proof captions:** Group caption words into `≤64`-char / `≤11`-word chunks in a dedicated bottom safe zone (`bottom: 36px`), and if the final chunk has `≤2` words, rebalance it evenly with the previous chunk.
+- Vary palettes across personal blog essays so the archive never looks stamped from one template.
 
-## 3. Dedicated Full-Screen Brand End Card (`BrandEndCard`)
+---
 
-Append a standalone `~75–80 frame` (`2.5s @ 30fps`) sequence after the final spoken chapter via a `12-frame` fade transition:
-- Expanding concentric glowing halo rings (calm-sharp ease-out).
-- Brand logo/emblem entering with a damped spring (`damping: 24, stiffness: 190`).
-- Huge display domain wordmark (`96–112px`, two-tone split on the TLD, e.g., `prompt2bot` + `.com` or `uriv` + `.me`) with a glowing gradient underline sweeping outward from center.
-- Concise uppercase monospace tagline (`3–4` short beats separated by middots).
-- For personal sites with celestial/minimal themes, echo subtle twinkling stars or texture cues from the site itself.
+## 4. Captions & Dedicated End Card
 
-## 4. Remotion Rendering Gotchas & Fast QA Loop
+- **Captions:** Split sentences at punctuation or balanced character halves (`≤58` chars), rebalance 1–2 word orphan tails with the preceding chunk, place in a dedicated bottom safe zone (`bottom: 28–36px`) that never collides with stage artwork, and clamp `captions[i].end <= captions[i+1].start - 0.025`.
+- **Dedicated End Card (`~2.5–2.9s`):** After the final spoken word finishes plus a clean breathing beat, spring in a full-screen closing lockup: brand emblem/wordmark, crisp one-line takeaway, URL pill, and subtle expanding glow/sparkle while the music bed swells gently and fades out.
 
-1. **Always inspect stills before rendering full MP4s:** Render 4–6 stills (`remotion still ... --frame=N`) across illustrations, SVG beats, and the end card (~0.4s/still once bundled) and visually inspect every still.
-2. **Clear webpack cache whenever `public/` assets change:** Remotion aggressively caches `public/` files across runs — run `rm -rf node_modules/.cache` before rendering after swapping audio or image assets.
-3. **Linux Chromium discovery & Headless Shell quirk:** If Playwright Chromium is already installed (e.g., `~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome`), pass `--browser-executable=<path> --chrome-mode=chrome-for-testing` directly to `remotion still` / `remotion render` — it's faster and avoids headless-shell download/unpack bugs. Otherwise, if Remotion downloads `chromium-headless-shell-linux-x64-*.zip` into `node_modules/.remotion/chrome-headless-shell/` and exits early without unpacking, unzip it manually into `linux64/`, `chmod +x chrome-headless-shell`, and pass `--browser-executable=...`.
-4. **Concurrency & web-ready MP4 encoding:** Use `--concurrency=4` (avoids EPIPE crashes), `--crf=22` for 1080p masters (or `scale=1280:720 -crf 27 -b:a 64k -ac 1` for compact ~2–3 MB web MP4s), and always remux with `ffmpeg -c copy -movflags +faststart` so browsers start playback immediately.
+---
 
-## 5. Lightweight Client-Side Web Player (for Large Blogs)
+## 5. Fast Rendering Architecture (Playwright Multi-Worker OR Remotion)
 
-When attaching explainers to dozens of blog posts on a static Preact/React site, rendering and hosting 10–20 MB MP4s per post wastes gigabytes of bandwidth and hours of CPU rendering. Because every scene is pure JSX + SVG + CSS driven by a single `frame` number:
+Both pipelines produce crisp 30fps H.264 MP4s — choose whichever fits the scene:
 
-- **Per-post payload (~750 KB total instead of ~15 MB):**
-  - One merged `40–48 kbps` Opus/MP3 audio track (`~500 KB` for 80s).
-  - 4–6 WebP illustrations (`scale=1280:-2`, quality 80 → `~40 KB` each = `~200 KB`).
-  - `timing.json` (`~5 KB`) + lazy-loaded scene JSX module (`~8 KB`).
-- **Player runtime (~120 lines, zero video codec overhead):**
-  - Render a responsive `16:9` container scaling a fixed `1920x1080` virtual stage via `ResizeObserver` + `transform: scale(containerWidth / 1920)`.
-  - Drive `frame = Math.floor(audio.currentTime * fps)` inside `requestAnimationFrame` while playing, with play/pause, scrub bar, chapter markers, mute, and fullscreen controls.
-  - Keep an optional CLI `remotion render` command in the repo whenever you want a standalone MP4 to post natively to X, LinkedIn, or YouTube.
+### Option A: Single-File HTML/SVG + Multi-Worker Playwright → FFmpeg (`aliceandbot.com` pattern)
+- Zero bundler overhead, zero webpack `public/` cache bugs, instant preview stills (`--preview` renders 10–20 keyframes in ~4 seconds!), and 4 parallel Playwright workers piping PNG frames straight into `ffmpeg -f image2pipe` then concatenating + muxing `master-audio.wav`.
+- Pass existing Playwright Chromium (`CHROME_PATH=/root/.cache/ms-playwright/chromium-*/chrome-linux64/chrome`) with `--no-sandbox --disable-gpu-sandbox --font-render-hinting=none`.
+
+### Option B: Remotion (React/TSX)
+- Great when reusing existing React components or `@remotion/google-fonts`.
+- **Gotchas:**
+  1. Clear webpack cache (`rm -rf node_modules/.cache`) whenever `public/` assets change.
+  2. Reuse existing Playwright Chromium via `--browser-executable=<path> --chrome-mode=chrome-for-testing` to skip headless-shell download bugs.
+  3. Use `--concurrency=4` (avoids EPIPE crashes), `--crf=20–22` (or `1280x720 -crf 24` for compact web/chat MP4s), and always remux with `ffmpeg -c copy -movflags +faststart`.
+
+### Mandatory Visual QA Before Full Render
+1. Render **6–8 inspection stills** spanning every chapter, peak mid-beat actions (forks, stamps, balance scales), and the end card.
+2. Visually inspect EVERY still before encoding the full MP4. Check: text overlap, clipped boxes, caption legibility, color contrast, and visual diversity across scenes.
+
+---
+
+## 6. Landing-Page Embed & Lightweight Client-Side Playback
+
+- **Standalone MP4 embed:** Pair `<video poster="/explainer-poster.jpg">` with a clean Play overlay, direct MP4 link, and clickable chapter-jump pills synced to `chapter.start`.
+- **Large static blog (many posts):** If hosting dozens of explainers, you can optionally ship a responsive `16:9` client-side stage (`ResizeObserver` scaling `1920x1080`) driven by `audio.currentTime` in `requestAnimationFrame` — **only if every post still gets its own bespoke scene module** rather than a shared generic `sketch-*` template!

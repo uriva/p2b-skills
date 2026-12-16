@@ -1,85 +1,73 @@
 ---
 name: p2b-explainer-video
-description: Turn any blog post, essay, product idea, or technical architecture into a crisp 45-90s animated explainer video. Supports two visual registers — technical typography + real code/terminal/metric panels (readable even muted on landing pages) and cohesive editorial illustrations + open-canvas SVG sketches — paired with costless neural voiceover (edge-tts / Kokoro) or studio ElevenLabs TTS, music + subtle SFX, and a dedicated full-screen brand end card. Supports both H.264 MP4 delivery and lightweight client-side web playback.
+description: Turn any blog post, essay, product idea, or manifesto into a sharp 45-90s animated explainer video with bespoke per-beat visual storytelling (kinetic whiteboard, real product UI, or editorial art), core-idea narration free of technical spec jargon, deterministic trimmed audio pacing, music + synced SFX, and a dedicated brand end card.
 ---
 
 # p2b-explainer-video
 
-Turn any article, essay, or developer product into a sharp **45–90 second animated explainer** that reads cleanly both with sound and muted on a landing page or social feed.
+Turn any article, essay, or product idea into a sharp **45–90 second animated explainer** that lands the core thesis cleanly both with sound and muted.
 
 ---
 
 ## Core Creative Principles
 
-Every visual and audio decision obeys six non-negotiable rules:
+Every visual and audio decision obeys seven non-negotiable rules:
 
-1. **One clear idea per scene, readable even muted.** Never dump walls of 14px prose or cluttered multi-widget dashboards. Each scene lands **one unmistakable point** with bold typographic hierarchy (a 56–70px headline, one focal visual, and at most one concise takeaway line) so a viewer scrolling muted still gets the full story.
-2. **Match the visual register to the subject.** Choose between two proven visual languages (or combine them intentionally):
-   - **Technical / Developer Product register (best for dev tools, languages, APIs, benchmarks):** Crisp Swiss-grid technical canvas matching the product's exact design tokens (monospace display headings, sharp 1px frames, high-contrast before/after code diffs, terminal runs, animated metric comparison bars, and startup policy-check tables). Real code and real numbers beat abstract metaphors.
-   - **Editorial / Illustrated register (best for essays, concepts, non-code stories):** Bespoke single-focus editorial/comic-ink illustrations (zero text inside the generated image, feathered seamlessly into the canvas with a radial mask) alternating with open-canvas animated SVG sketches.
-3. **Color matches the piece.** For branded product landing pages and blogs, mirror the brand's exact palette, fonts, and border geometry (e.g., sharp 0px technical cards vs soft editorial framing). For personal essays, vary the color palette freely to fit the topic's mood instead of stamping every video with the same template.
-4. **Tight, conversational, lightly upbeat narration (~1.1–1.2x pace).** Write spoken copy like a sharp engineer explaining an idea to a peer: direct, opinionated, concise, no corporate hype, no em dashes, no filler ("essentially", "here's the thing", "let that sink in"). Default to **costless neural TTS (`edge-tts` via `uvx`, \$0, zero API key)** unless the user specifically asks for studio ElevenLabs voices or exact character-level word highlighting.
-5. **Restrained background audio + crisp beat SFX.** Pair narration with a warm, unobtrusive instrumental bed ducked cleanly under speech (`~10–16%` volume, swelling gently on the closing card) plus light tactile UI clicks/chimes synced to key transitions and `PASS`/`PROVEN` beats. Use generated studio music (`FAL_KEY`) when budget allows, or a minimal major-key ambient bed / royalty-free stem for zero-cost builds (never monotonous minor-key drones).
-6. **Dedicated full-screen end card + interactive chapter jumps.** After the final beat settles, fade into a clean ~2.5s full-screen closing lockup with the brand wordmark, one-line takeaway, and install/URL pills. When embedding on a landing page, pair the player with a clean poster frame, direct MP4 download, and clickable chapter-jump buttons synced to scene timestamps.
+1. **Explain the core idea with a 3-act arc — never recite a technical spec.** Always tell the story in three clear acts: **(1) Start from the problem**, **(2) Explain why existing solutions don't solve it well**, and **(3) Explain what we can do**. Cut implementation plumbing (DNS records, HTTP status codes, JSON fields, cryptographic formats, protocol headers) unless the user explicitly requested a code-level API walkthrough. Test every line: *"Would a smart founder care about this if they never saw the schema?"*
+2. **Bespoke visual storytelling per beat — zero cookie-cutter templates.** NEVER recycle generic multi-purpose diagram widgets (e.g., swapping new strings into the same 3-box list, generic arrow-between-dots, or dashed bypass arc) and never stamp multiple videos with the same dark feathered AI-image layout. Every 3–6 second beat must dramatize *that exact spoken idea* with a custom prop, physical metaphor, or live UI interaction (a tilting seesaw, a coin dropping into an escrow fork, a CAPTCHA stamped obsolete, an ad-monopoly tollbooth).
+3. **One unmistakable focal point per beat, readable muted.** No walls of 14px prose or cluttered dashboards. Each beat shows a single clear headline (`56–74px`), one expressive animated hero visual, and crisp short captions in a dedicated bottom safe zone.
+4. **Match the visual register to the piece:**
+   - **Kinetic Whiteboard / Story-Driven SVG (default for essays, manifestos, and product theses):** Bright sunlit dot-grid paper canvas (`#fdfcf7`), thick ink strokes (`#23211e`), hard offset shadows, marker highlight banners, expressive display + clean sans typography, custom animated SVG props with snappy `easeOutBack` entrances and whoosh exits every 3–5 seconds.
+   - **Real Product UI / Technical Proof (only when demoing a live dev tool or benchmark):** Real interface flows, real chat threads, or real side-by-side before/after results matching the product's exact palette and design tokens — never abstract filler art.
+   - **Editorial Illustrated (optional accent for non-product essays):** Bespoke single-subject editorial illustrations (zero text inside generated images, feathered cleanly into a fresh palette per essay) — only when custom art serves the story better than kinetic SVG.
+5. **Natural, calm, conversational narration (~1.05x–1.08x pace, max ~1.10x).** Write spoken copy like a sharp founder explaining an idea over coffee: direct, vivid, zero corporate hype, zero em dashes, zero filler ("essentially", "here's the thing", "let that sink in"). Keep delivery unhurried and clear — NEVER rush at 1.15x–1.18x+. Default to **costless neural TTS (`edge-tts` via `uvx`, $0)** unless studio ElevenLabs voice/timestamps (`FAL_KEY`) are available or requested.
+6. **Deterministic trimmed audio pacing (NO random hangs, NO 0s collisions).** Always trim leading and trailing dead air from every raw TTS clip using word timestamps (or `silencedetect`) BEFORE placing clips on the timeline. Schedule chapters from trimmed `speechEnd` with a uniform, explicit `TARGET_SPEECH_GAP` (`1.00–1.25s` at calm conversational pace for a clean ~1.0–1.5s acoustic pause between chapters, or `~0.42s` only if a tight-gap kinetic piece is explicitly requested) — never from raw untrimmed `ffprobe` file durations, and never let visual transition overlaps eat into spoken gaps. Verify every inter-chapter gap programmatically and via `ffmpeg silencedetect` before rendering.
+7. **Restrained major-key audio + tactile beat SFX + dedicated end card.** Pair narration with a warm, unobtrusive major-key instrumental bed (ducked cleanly under speech, swelling gently on the ~2.5s closing brand card) plus light whoosh/pop/chime SFX synced to real beat switches.
 
 ---
 
-## Credentials & Costless Defaults
+## Credentials & Defaults
 
-Before generating assets, check what's available and prefer **zero-cost defaults** unless paid studio quality is requested:
-
-- **Costless Voiceover (default, \$0, no key needed):** `uvx edge-tts` (use monolingual English voices like `en-US-AndrewNeural` or `en-US-BrianNeural`, NOT `*MultilingualNeural` which can misfire into Spanish/Portuguese on short tech clauses like "No loops, no recursion") or local open-weights **Kokoro-82M** (`kokoro-onnx`).
-- **Paid Studio Voiceover + Music + SFX (optional upgrade):** `FAL_KEY` (unified access to ElevenLabs Turbo TTS with character-level timestamps, studio music generation, and sound effects).
-- **Editorial illustrations (when using the Illustrated register):** Built-in image generation tool if available, or `NANO_BANANA_API_KEY` / `GOOGLE_AI_API_KEY` / `FAL_KEY` image endpoints. Always query the provider's live model catalog rather than hardcoding stale model IDs.
-- **Rendering environment:** Linux/macOS with Node.js, Remotion, an available Chromium binary (reuse an existing Playwright Chromium via `--browser-executable` when present), and `ffmpeg`/`ffprobe`.
+- **Costless Voiceover (default, $0, no key needed):** `uvx edge-tts` (monolingual voices like `en-US-AndrewNeural` or `en-US-BrianNeural` — avoid `*MultilingualNeural` which misfires into other languages on short technical clauses) or local **Kokoro-82M**.
+- **Studio Voiceover + Music + SFX (when `FAL_KEY` is configured):** ElevenLabs TTS via `FAL_KEY` with exact character-level timestamps, plus studio music or synthesized major-key marimba/pluck bed + whoosh/pop SFX.
+- **Rendering environment:** Node.js + Playwright Chromium (or Remotion with `--browser-executable` pointing to existing Chromium) + `ffmpeg`/`ffprobe`. A single-file HTML/SVG renderer driven by Playwright workers (`render.mjs`) or Remotion composition both work cleanly — pick whichever makes custom per-beat animation fastest and sharpest.
 
 ---
 
 ## End-to-End Production Workflow
 
-### Stage 1 — Fact-Check & Beat-by-Beat Script
-1. **Verify against reality:** If explaining a live product or codebase, verify claims against current code/docs so the video never repeats outdated behavior from an older blog draft.
-2. **Structure into 5–6 chapters (~150–190 words total):**
-   - **Hook (0–10s):** Open directly with the sharpest claim or failure mode. Zero wind-up.
-   - **Tension / Contrast (10–24s):** Show the real constraint or false choice visually.
-   - **Core Mechanism / Argument (24–55s):** Break into 2–3 distinct visual switches — never stay on one static diagram for 25 seconds.
-   - **Payoff (55–78s):** Land the closing thesis with maximum restraint (minimal text, stillness sells confidence).
-   - **Dedicated End Card (+2.5s):** Clean fade to full-screen brand lockup.
-3. **Plan every 3–6s visual beat before generating anything:** Map each spoken phrase to either a **bespoke text-free illustration** or an **open-canvas animated SVG beat**.
+### Stage 1 — Distill the Core Thesis & Beat-by-Beat Storyboard
+1. **Verify against reality:** Check live code/docs/post so claims are accurate, then strip away implementation minutiae that obscure the main idea.
+2. **Follow the 3-act narrative arc (~140–190 words total across 4–6 punchy chapters for 60–80s):**
+   - **Act 1 — The Problem (0–15s):** Start straight on the real human/market pain. Zero throat-clearing.
+   - **Act 2 — Why Existing Solutions Don't Solve It Well (15–35s):** Show each current workaround breaking down visually (arms races, monopoly rent, human friction).
+   - **Act 3 — What We Can Do & Payoff (35–75s):** Introduce the core shift and break the mechanism into rapid, custom-drawn visual beats (3–6s each) that show the idea working in motion, then land the consequence cleanly.
+   - **Dedicated End Card (+2.5s):** Clean brand wordmark + URL lockup.
+3. **Design a bespoke visual beat for every 3–6 seconds** before generating audio. If two beats share the same layout, redesign one.
 
-### Stage 2 — Audio First (Costless or Studio Voiceover, Exact Durations, Music & SFX)
-1. **Generate voiceover per scene/chapter:**
-   - **Costless default:** `uvx edge-tts --voice en-US-AndrewNeural --rate="+10%" --text "..." --write-media scene.mp3 --write-subtitles scene.vtt` (zero cost; use monolingual `*Neural` voices, not `*MultilingualNeural`, and audition clips before full render).
-   - **Paid studio upgrade:** ElevenLabs Turbo via `FAL_KEY` with character-level timestamps. Flatten multi-chunk timestamp blocks before splitting on whitespace and reconcile tokens against the source narration string so words never split (`chatbo t`).
-2. **Measure exact durations with `ffprobe`** and compute each scene's frame budget (`leadIn + audioDuration + breathingHold + transitionOverlap`). Cache per-chapter audio by narration hash so editing one scene only regenerates that clip.
-3. **Add restrained background music + subtle SFX** matched to the piece's mood (major-key warm modern instrumental, ducked under speech, plus light ticks/chimes on key reveals).
+### Stage 2 — Audio First (Trimmed Speech Bounds, Uniform Gaps, Bed & SFX)
+1. **Generate one voice clip per chapter** (`ch01.mp3`, `ch02.mp3`, ...) with word/character timestamps (flatten multi-chunk ElevenLabs blocks and reconcile against source narration so words never split).
+2. **Trim dead air on every clip FIRST** (`[max(0, firstWordStart - 0.04s), min(rawDur, lastWordEnd + 0.08s)]`) and check internal silences via `silencedetect`.
+3. **Place clips on a deterministic speech clock** (`speechStart[i] = speechEnd[i-1] + TARGET_SPEECH_GAP`, e.g. `1.00–1.20s` uniform speech-to-speech gap giving a clean `~1.0–1.5s` acoustic pause; never subtract transition overlap from speech gaps or from the closing hold). Assert all measured inter-chapter gaps before proceeding.
+4. **Mix master audio** (`loudnorm=I=-16:TP=-1.5` on VO, subtle major-key bed ducked under speech and swelling on the end card, crisp synced beat SFX).
 
-### Stage 3 — Visual Assets (Technical Panels or Editorial Illustrations)
-- **Technical / Developer Product register:** Build crisp typographic panels directly in React/JSX using the product's exact fonts (`@remotion/google-fonts`), colors, real code diffs, animated metric bars, terminal runs, and policy-check rows. Keep code at `18–21px` monospace so every line is legible inside a 700px landing-page embed, and pair each screen with a short headline + single bottom takeaway line.
-- **Editorial / Illustrated register:** Lock one shared style block (matching solid canvas background hex, bold ink/editorial grammar, one centered silhouette, **strictly no text inside the image**), generate 4–6 bespoke 16:9 illustrations in parallel, and inspect every image before wiring it in.
+### Stage 3 — Build Bespoke Animated Scenes
+- Drive every beat directly from exact spoken word timestamps (`wordTime(ch, "keyword")`).
+- Vary entrance/exit motion, geometry, color accents, and props across beats so every 4 seconds feels freshly hand-crafted.
+- Keep captions concise (`≤58` chars per pill, split cleanly on punctuation/halves, zero orphan 1–2 word tails) in a dedicated bottom safe zone.
 
-### Stage 4 — Compose Single-Focus Animated Beats
-1. **Drive every animation from `frame` and spoken keyword cues (`cueFrame`):** Every visual switch, arrow draw, morph, and SFX fires on the exact frame the narrator speaks the trigger word.
-2. **Enforce calm-sharp motion discipline:** One easing curve (`cubic-bezier(0.22, 1, 0.36, 1)`), clean crossfades (`8–12 frames`), subtle slow drift (`1.0 → 1.045` scale) on illustrations, zero bouncy toy overshoots on serious points, and ≥0.3s stillness holds after reveals.
-3. **Feather illustrations seamlessly:** Apply a radial alpha mask (`ellipse 74% 72% at 50% 50%, black 48%, transparent 96%`) so every illustration melts invisibly into the background canvas with zero rectangular edge.
-4. **Clean, balanced lower-third captions:** Place captions in a dedicated bottom safe zone that never overlaps the visual stage; rebalance 1–2 word orphan tail chunks with the preceding line so no awkward two-word bubble lingers.
+### Stage 4 — Mandatory Visual QA Before Full Render
+Never encode a full MP4 blind:
+1. Render **6–8 inspection stills** covering every chapter, key mid-action animations (e.g., decision forks, stamps, balances), and the end card.
+2. Visually inspect EVERY still for overlapping text, clipped cards, awkward captions, contrast, and visual variety. Fix every defect before final render.
 
-### Stage 5 — Visual QA Before Full Render
-Never jump straight to encoding a full MP4 blind:
-1. Typecheck the project.
-2. Render **4–6 inspection stills** spanning illustrations, open-canvas SVG sketches, beat transitions, and the closing brand end card.
-3. Visually inspect every still for: split caption words, overlapping elements, visible rectangular image edges, brand accuracy, and contrast. Fix defects first.
-
-### Stage 6 — Encode & Deliver (MP4 or Client-Side Web Player)
-Choose the delivery format that fits where the video lives:
-- **Social / WhatsApp / YouTube / Standalone MP4:** Render 1080p (or compact 720p) H.264 + AAC with `-movflags +faststart`, verify audio loudness (`-22` to `-16 dB` mean, peak `< -1.0 dB`, zero clipping), and deliver the MP4 plus a crisp JPG poster frame.
-- **Large Blog Embedding (dozens of posts):** Avoid storing gigabytes of MP4s. Ship a lightweight client-side web player (Preact/React `requestAnimationFrame` synced to a single compressed 40–64 kbps Opus/MP3 audio mix + lazy-loaded WebP illustrations + JSX/SVG scenes) — **~750 KB per post** instead of 12–20 MB MP4s, zero multi-minute video encoding, and infinite Retina sharpness.
-
-For implementation details, Remotion & Chromium gotchas, fal.ai TTS/music API patterns, and client-side player architecture, consult the references below.
+### Stage 5 — Encode & Verify Delivery
+- Render 1080p (or 720p for fast web/chat sharing) H.264 `yuv420p` + AAC with `-movflags +faststart`, plus a crisp JPG poster frame.
+- Verify loudness with `ffmpeg -af volumedetect` (`-22` to `-16 dB` mean, peak `< -1.0 dB`) AND verify exact inter-segment gaps on the rendered voice stem.
 
 ---
 
 ## References
 
-- `references/audio-and-music.md` — Costless neural TTS (`edge-tts` via `uvx`, local Kokoro-82M), ElevenLabs TTS with character-timestamp chunk flattening, music ducking, studio AI music via fal.ai, and loudness verification.
-- `references/visual-and-rendering.md` — Technical code/metric panel grammar, editorial illustration prompting & radial-mask feathering, `BrandEndCard`, Remotion Chromium rendering tips, landing-page chapter-jump player, and lightweight client-side web playback.
+- `references/audio-and-music.md` — Speech-bound trimming, deterministic `CHAPTER_GAP` math & assertions, costless neural TTS (`edge-tts` / Kokoro), ElevenLabs timestamp flattening, synthesized & AI music beds, SFX, and loudness verification.
+- `references/visual-and-rendering.md` — Kinetic whiteboard SVG architecture (`aliceandbot.com` pattern), anti-cookie-cutter beat design, Playwright/FFmpeg & Remotion rendering tips, end-card craft, and client-side web playback.

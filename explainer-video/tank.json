@@ -1,8 +1,8 @@
 {
   "name": "@uriva/p2b-explainer-video",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "repository": "https://github.com/uriva/p2b-skills/tree/main/explainer-video",
-  "description": "Turn any blog post, technical concept, or developer product into a crisp 45-90s animated explainer video using either technical typography + real code/metric panels or cohesive editorial illustrations + open-canvas SVG sketches, paired with costless neural TTS (edge-tts / Kokoro) or studio ElevenLabs TTS, ducked music + SFX, and a full-screen brand end card.",
+  "description": "Turn any blog post, essay, product idea, or manifesto into a crisp 45-90s animated explainer video with bespoke per-beat kinetic whiteboard or real-UI visual storytelling (zero cookie-cutter templates), core-idea narration free of technical spec jargon, trimmed speech-bound audio pacing with uniform chapter gaps, ducked major-key music + synced SFX, and a dedicated brand end card.",
   "visibility": "public",
   "skills": {
     "p2b-explainer-video": "SKILL.md"
