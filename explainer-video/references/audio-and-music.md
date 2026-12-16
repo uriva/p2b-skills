@@ -1,10 +1,13 @@
 # Audio, Trimmed Speech Pacing, Timestamps & Music
 
-## 0. Costless Neural Voiceover (Default, $0, Zero API Key)
+## 0. Strict Default: $0 Local / Open-Source TTS (Even When `FAL_KEY` Exists)
 
-When you want natural narration at **zero cost** with no paid API key required, use Microsoft Edge's neural TTS via `uvx edge-tts` or local open-weights **Kokoro-82M**:
+Always use **$0 local/open-source TTS** (local **Kokoro-82M** or `uvx edge-tts`) as the strict default for voiceover — **even when `FAL_KEY` is configured in the environment**. Paid cloud TTS APIs (such as ElevenLabs via `fal.ai`) must **ONLY** be used when the user explicitly requests them.
 
-### Option A: `uvx edge-tts` (recommended zero-cost default)
+### Option A: Local Kokoro-82M (`kokoro-onnx` / `kokoro`, 100% offline & $0)
+- **100% offline, local, & costless** (~300 MB ONNX model download once). Zero external API calls and zero cost.
+
+### Option B: `uvx edge-tts` ($0, zero API key)
 - **Best voices (CRITICAL: use monolingual `*Neural`, NOT `*MultilingualNeural`):**
   - `en-US-AndrewNeural` — warm, calm, articulate, natural cadence.
   - `en-US-BrianNeural` — crisp, casual, approachable narrator.
@@ -21,14 +24,13 @@ When you want natural narration at **zero cost** with no paid API key required, 
   ```
   - Keep natural `1.0x` pacing (`+0%`, or at most `+5%` only if a voice drags). Avoid `+15%`–`+18%` speed-ups or peppy ad-voice cadence so each point stays easy to follow.
 
-### Option B: Local Kokoro-82M (`kokoro-onnx` / `kokoro`)
-- **100% offline & costless** (~300 MB ONNX model download once).
-
 ---
 
-## 1. Studio Upgrade: ElevenLabs TTS with Exact Character Timestamps (`FAL_KEY`)
+## 1. Paid Cloud TTS (Explicit User Request Only): ElevenLabs via `fal.ai` (`FAL_KEY`)
 
-Using fal.ai's ElevenLabs TTS endpoint returns both the MP3 and exact character-level timestamps in one request — zero Whisper pass and zero spelling drift:
+**Do NOT use this section automatically just because `FAL_KEY` is configured in the environment.** Only use ElevenLabs via `fal.ai` (`FAL_KEY`) when the user **explicitly requests** ElevenLabs or paid cloud TTS.
+
+When explicitly requested, fal.ai's ElevenLabs TTS endpoint returns both the MP3 and exact character-level timestamps in one request — zero Whisper pass and zero spelling drift:
 - **Endpoint:** `https://fal.run/fal-ai/elevenlabs/tts/turbo-v2.5` (or discover active endpoints via `GET https://api.fal.ai/v1/models?category=text-to-audio`).
 - **Voice:** Calm, grounded, conversational narrator — NOT peppy, hyped, or ad-voice (e.g., `Matilda`, `Jessica`, `Liam`, or `Chris`).
 - **Settings:** `stability: 0.42–0.50` (even, unhurried delivery without exaggerated inflections), `similarity_boost: 0.78`, `speed: 1.0` (natural `1.0x` default; at most `1.03–1.05` only if a voice drags, NEVER `1.15–1.18` speed-ups or rapid-fire delivery; if adjusting in ffmpeg, keep `atempo=1.0`–`1.05`), `timestamps: true`.
@@ -86,7 +88,7 @@ Why raw-duration scheduling breaks explainers:
 - **Voiceover normalization:** Mix trimmed VO clips via `adelay` + `amix=normalize=0`, then apply `loudnorm=I=-16:TP=-1.5:LRA=11` so speech stays warm, even, and clear.
 - **Music bed (match tone to format):**
   - **Grounded founder / essay explainers (default):** Pair 1.00x narration with a **calm ambient instrumental bed (~88 BPM)** — warm pads, soft Rhodes/felt piano, or sparse low-energy pulse, ducked cleanly (`0.08–0.13`) under speech, swelling gently during the end card, and fading smoothly to `0`.
-  - **Upbeat kinetic product teasers (only when explicitly appropriate, e.g. `aliceandbot.com`):** Synthesize a bright major-key plucked marimba/rhodes arpeggio bed (`C -> Am -> F -> G` at `116–128 BPM`) directly in Node PCM, or generate via ElevenLabs Music (`fal-ai/elevenlabs/music`) / Lyria (`fal-ai/lyria2`).
+  - **Upbeat kinetic product teasers (only when explicitly appropriate, e.g. `aliceandbot.com`):** Synthesize a bright major-key plucked marimba/rhodes arpeggio bed (`C -> Am -> F -> G` at `116–128 BPM`) directly in Node PCM (default, $0), or (only if paid APIs are explicitly requested) generate via ElevenLabs Music (`fal-ai/elevenlabs/music`) / Lyria (`fal-ai/lyria2`).
 - **Beat-switch SFX:**
   - **Grounded founder / essay explainers:** **Omit bouncy/cartoony pop SFX** on beat switches — keep SFX minimal or completely absent so the video feels thoughtful and calm rather than like a hype ad.
   - **Kinetic product teasers:** Subtle filtered air-whoosh + crisp soft pop (`0.18–0.24s`) triggered only on real beat transitions — never spam every animation tick.
