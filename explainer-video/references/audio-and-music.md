@@ -14,11 +14,12 @@ When you want natural narration at **zero cost** with no paid API key required, 
   ```bash
   uvx edge-tts \
     --voice en-US-AndrewNeural \
-    --rate="+7%" \
+    --rate="+0%" \
     --text "..." \
     --write-media audio/ch01.mp3 \
     --write-subtitles audio/ch01.vtt
   ```
+  - Keep natural `1.0x` pacing (`+0%`, or at most `+5%` only if a voice drags). Avoid `+15%`–`+18%` speed-ups or peppy ad-voice cadence so each point stays easy to follow.
 
 ### Option B: Local Kokoro-82M (`kokoro-onnx` / `kokoro`)
 - **100% offline & costless** (~300 MB ONNX model download once).
@@ -29,8 +30,8 @@ When you want natural narration at **zero cost** with no paid API key required, 
 
 Using fal.ai's ElevenLabs TTS endpoint returns both the MP3 and exact character-level timestamps in one request — zero Whisper pass and zero spelling drift:
 - **Endpoint:** `https://fal.run/fal-ai/elevenlabs/tts/turbo-v2.5` (or discover active endpoints via `GET https://api.fal.ai/v1/models?category=text-to-audio`).
-- **Voice:** Warm, articulate, lightly upbeat narrator (e.g., `Matilda`, `Jessica`, `Liam`, or `Chris`).
-- **Settings:** `stability: 0.35–0.42`, `similarity_boost: 0.78`, `speed: 1.05–1.08` (max `~1.10`, NEVER rushing at `1.15–1.18+`; or record at `1.0` and apply clean pitch-preserved `atempo=1.06–1.08` in ffmpeg), `timestamps: true`.
+- **Voice:** Calm, grounded, conversational narrator — NOT peppy, hyped, or ad-voice (e.g., `Matilda`, `Jessica`, `Liam`, or `Chris`).
+- **Settings:** `stability: 0.42–0.50` (even, unhurried delivery without exaggerated inflections), `similarity_boost: 0.78`, `speed: 1.0` (natural `1.0x` default; at most `1.03–1.05` only if a voice drags, NEVER `1.15–1.18` speed-ups or rapid-fire delivery; if adjusting in ffmpeg, keep `atempo=1.0`–`1.05`), `timestamps: true`.
 - **Per-chapter generation & caching:** Generate one MP3 per chapter (`ch01.mp3`, `ch02.mp3`, ...) and cache by `(narration, voice, speed)`.
 
 ---
@@ -64,7 +65,7 @@ Why raw-duration scheduling breaks explainers:
    - Render each trimmed clip to 48 kHz stereo WAV (`ffmpeg -ss trimStart -t rawClipDur -af "atempo=...,highpass=f=80"`), then measure `clipDur` with `ffprobe` and rescale word timestamps by `scale = clipDur / rawClipDur`.
 2. **Schedule directly on a master speech clock:**
    - Choose one explicit, uniform inter-chapter speech gap:
-     - Default natural, calm conversational pace (`~1.05x–1.08x`, max `~1.10x`; NEVER rush at `1.15x–1.18x+`): **`TARGET_SPEECH_GAP = 1.05s`** (range `1.00–1.25s`, yielding a clean, consistent `~1.0–1.5s` acoustic pause on `silencedetect` between chapters so none sound clipped or rushed).
+     - Default calm, unhurried conversational pace (~`1.0x` default, NEVER peppy or rushed at `1.15x–1.18x+`): **`TARGET_SPEECH_GAP = 1.05s`** (range `1.00–1.25s`, yielding a clean, consistent `~1.0–1.5s` acoustic pause on `silencedetect` between chapters so every point has room to land).
      - Tight-gap kinetic mode (only if explicitly requested, e.g., `aliceandbot.com`): **`TARGET_SPEECH_GAP = 0.42s`**.
    - Place each clip so true `nextFirstWordStart - prevLastWordEnd === TARGET_SPEECH_GAP` (exact to ±15 ms):
      ```js
