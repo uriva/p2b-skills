@@ -1,6 +1,6 @@
 ---
 name: p2b-explainer-video
-description: Turn any blog post, essay, product idea, or manifesto into a sharp 45-90s animated explainer video with bespoke per-beat visual storytelling (kinetic whiteboard, real product UI, or editorial art), core-idea narration free of technical spec jargon, deterministic trimmed audio pacing, music + synced SFX, and a dedicated brand end card.
+description: Turn any blog post, essay, product idea, or manifesto into a sharp 45-90s animated explainer video with bespoke per-beat visual storytelling (kinetic whiteboard, real product UI, or editorial art), core-idea narration free of technical spec jargon, deterministic trimmed audio pacing, calm music + restrained/optional SFX, and a dedicated brand end card.
 ---
 
 # p2b-explainer-video
@@ -13,7 +13,7 @@ Turn any article, essay, or product idea into a sharp **45–90 second animated 
 
 Every visual and audio decision obeys eight non-negotiable rules:
 
-1. **Explain the core idea with a 3-act arc — never recite a technical spec.** Always tell the story in three clear acts: **(1) Start from the problem**, **(2) Explain why existing solutions don't solve it well**, and **(3) Explain what we can do**. Cut implementation plumbing (SMTP/DNS records, HTTP status codes, JSON fields, cryptographic formats, protocol headers) unless the user explicitly requested a code-level API walkthrough. Test every line: *"Would a smart founder care about this if they never saw the schema?"*
+1. **Explain the core idea with a clean conversational arc — defer technical plumbing and never recite specs.** Follow five crisp beats: **(1) concrete pain for both sides**, **(2) why existing solutions fail** (e.g., ad monopolies) + clear criteria for a better model, **(3) the core conceptual model uninterrupted by protocol/infrastructure plumbing**, **(4) a brief plain-English "How would this work technically?" + discovery beat near the end** (still zero spec dumps: no SMTP/DNS/HTTP/JSON schemas), and **(5) a concise end-to-end visual recap right before the brand end card**. Keep transitions logically bridged — never shoehorn unrelated historical attempts if they break the narrative flow. Test every line: *"Would a smart founder care about this if they never saw the schema?"*
 2. **Concrete examples > abstract slogans (and > dry protocol plumbing).** Skipping low-level technicalities does NOT mean being vague. Ground both the problem and solution in specific, relatable real-world examples (e.g., a builder trying to reach users over email, a legitimate pitch getting buried in spam) rather than abstract buzzwords.
 3. **Bespoke visual storytelling per beat — zero cookie-cutter templates.** NEVER recycle generic multi-purpose diagram widgets (e.g., swapping new strings into the same 3-box list, generic arrow-between-dots, or dashed bypass arc) and never stamp multiple videos with the same dark feathered AI-image layout. Every 4–7 second beat must dramatize *that exact spoken idea* with a custom prop, physical metaphor, or live UI interaction (a tilting seesaw, a coin dropping into an escrow fork, a CAPTCHA stamped obsolete, an ad-monopoly tollbooth).
 4. **One unmistakable focal point per beat, readable muted.** No walls of 14px prose or cluttered dashboards. Each beat shows a single clear headline (`56–74px`), one expressive animated hero visual, and crisp short captions in a dedicated bottom safe zone.
@@ -22,8 +22,8 @@ Every visual and audio decision obeys eight non-negotiable rules:
    - **Real Product UI / Technical Proof (only when demoing a live dev tool or benchmark):** Real interface flows, real chat threads, or real side-by-side before/after results matching the product's exact palette and design tokens — never abstract filler art.
    - **Editorial Illustrated (optional accent for non-product essays):** Bespoke single-subject editorial illustrations (zero text inside generated images, feathered cleanly into a fresh palette per essay) — only when custom art serves the story better than kinetic SVG.
 6. **Calm, conversational narration (~1.0x default — NOT peppy or rushed).** Write spoken copy like a thoughtful founder explaining an idea over coffee: specific, direct, zero corporate hype, zero em dashes, zero filler ("essentially", "here's the thing", "let that sink in"). Default to natural **1.0x** speed (avoid `1.15x–1.18x` speed-ups, hyped/peppy ad-voice delivery, or rapid-fire beat jumps that make the argument hard to follow). Give each point room to land. Default to **costless neural TTS (`edge-tts` via `uvx`, $0)** unless studio ElevenLabs voice/timestamps (`FAL_KEY`) are available or requested.
-7. **Deterministic trimmed audio pacing (NO random hangs, NO 0s collisions).** Always trim leading and trailing dead air from every raw TTS clip using word timestamps (or `silencedetect`) BEFORE placing clips on the timeline. Schedule chapters from trimmed `speechEnd` with a uniform, explicit `TARGET_SPEECH_GAP` (`1.00–1.25s` at calm conversational pace for a clean ~1.0–1.5s acoustic pause between chapters, or `~0.42s` only if a tight-gap kinetic piece is explicitly requested) — never from raw untrimmed `ffprobe` file durations, and never let visual transition overlaps eat into spoken gaps. Verify every inter-chapter gap programmatically and via `ffmpeg silencedetect` before rendering.
-8. **Restrained major-key audio + tactile beat SFX + dedicated end card.** Pair narration with a warm, unobtrusive major-key instrumental bed (ducked cleanly under speech, swelling gently on the ~2.5s closing brand card) plus light whoosh/pop/chime SFX synced to real beat switches.
+7. **Deterministic trimmed audio pacing & fresh TTS cache (NO stale clips, NO random hangs).** Invalidate/clear cached TTS clips whenever chapter copy changes so stale audio is never reused. Trim leading and trailing dead air from every raw TTS clip using word timestamps (or `silencedetect`) BEFORE placing clips on the timeline. Schedule chapters from trimmed `speechEnd` with a uniform, explicit `TARGET_SPEECH_GAP` (`~1.05s`, range `1.00–1.25s`, yielding clean `~1.1–1.3s` acoustic pauses on `silencedetect`, or `~0.42s` only if tight-gap kinetic pacing is explicitly requested) — never from raw untrimmed `ffprobe` durations, and never let visual transition overlaps eat into spoken gaps. Verify every inter-chapter gap programmatically and via `ffmpeg silencedetect`.
+8. **Calm ambient audio, minimal/no hype SFX & dedicated end card.** For grounded founder/essay explainers, pair 1.00x narration with a calm ambient bed (`~88 BPM`, ducked cleanly under speech and swelling gently on the `~2.5s` closing brand card) and **omit bouncy/cartoony pop SFX** on beat switches (keep SFX minimal or none so it never feels like a hype ad; reserve crisp whoosh/pop accents for upbeat kinetic product teasers).
 
 ---
 
@@ -37,20 +37,22 @@ Every visual and audio decision obeys eight non-negotiable rules:
 
 ## End-to-End Production Workflow
 
-### Stage 1 — Distill the Core Thesis & Beat-by-Beat Storyboard
+### Stage 1 — Distill the Core Thesis & Align on Spoken Script
 1. **Verify against reality:** Check live code/docs/post so claims are accurate, then strip away implementation minutiae that obscure the main idea.
-2. **Follow the 3-act narrative arc (~140–190 words total across 4–6 punchy chapters for 60–80s):**
-   - **Act 1 — The Problem (0–15s):** Start straight on the real human/market pain. Zero throat-clearing.
-   - **Act 2 — Why Existing Solutions Don't Solve It Well (15–35s):** Show each current workaround breaking down visually (arms races, monopoly rent, human friction).
-   - **Act 3 — What We Can Do & Payoff (35–75s):** Introduce the core shift and break the mechanism into clear, unhurried custom-drawn visual beats (4–7s each) grounded in concrete examples that show the idea working in motion, then land the consequence cleanly.
-   - **Dedicated End Card (+2.5s):** Clean brand wordmark + URL lockup.
-3. **Design a bespoke visual beat for every 4–7 seconds** before generating audio. If two beats share the same layout, redesign one. Give each point room to land — avoid rapid-fire jumps that outpace the listener.
+2. **Follow the 5-step conversational arc (~140–190 words total across 4–6 punchy chapters for 60–80s):**
+   - **Concrete Pain (Both Sides):** Start straight on real pain for both parties. Zero throat-clearing.
+   - **Why Current Fixes Fail + Criteria:** Show existing workarounds breaking down (e.g., ad monopolies, arms races) and state clear criteria for a better model — without shoehorning unrelated historical attempts that break flow.
+   - **Core Conceptual Model (Uninterrupted):** Explain the central mechanism in clear, concrete 4–7s custom-drawn visual beats without interrupting it with protocol or infrastructure plumbing.
+   - **How It Works Technically + Discovery (Near the End):** Add a brief, plain-English technical + discovery explanation near the end (zero spec dumps — no SMTP/DNS/HTTP/JSON schemas).
+   - **End-to-End Visual Recap → Dedicated End Card (+2.5s):** Close with a concise visual recap of the whole flow right before the clean brand wordmark + URL lockup.
+3. **Align on the script before rendering:** For essays and conceptual explainers, align on the plain-English spoken script structure before generating audio or rendering video.
+4. **Design a bespoke visual beat for every 4–7 seconds** before generating audio. If two beats share the same layout, redesign one. Give each point room to land — avoid rapid-fire jumps that outpace the listener.
 
-### Stage 2 — Audio First (Trimmed Speech Bounds, Uniform Gaps, Bed & SFX)
-1. **Generate one voice clip per chapter** (`ch01.mp3`, `ch02.mp3`, ...) with word/character timestamps (flatten multi-chunk ElevenLabs blocks and reconcile against source narration so words never split).
+### Stage 2 — Audio First (Fresh TTS, Trimmed Speech Bounds, Uniform Gaps & Bed)
+1. **Generate one voice clip per chapter** (`ch01.mp3`, `ch02.mp3`, ...) with word/character timestamps (flatten multi-chunk ElevenLabs blocks and reconcile against source narration so words never split). Always invalidate/clear cached clips whenever chapter copy changes.
 2. **Trim dead air on every clip FIRST** (`[max(0, firstWordStart - 0.04s), min(rawDur, lastWordEnd + 0.08s)]`) and check internal silences via `silencedetect`.
-3. **Place clips on a deterministic speech clock** (`speechStart[i] = speechEnd[i-1] + TARGET_SPEECH_GAP`, e.g. `1.00–1.20s` uniform speech-to-speech gap giving a clean `~1.0–1.5s` acoustic pause; never subtract transition overlap from speech gaps or from the closing hold). Assert all measured inter-chapter gaps before proceeding.
-4. **Mix master audio** (`loudnorm=I=-16:TP=-1.5` on VO, subtle major-key bed ducked under speech and swelling on the end card, crisp synced beat SFX).
+3. **Place clips on a deterministic speech clock** (`speechStart[i] = speechEnd[i-1] + TARGET_SPEECH_GAP`, e.g. `~1.05s` uniform speech-to-speech gap yielding `~1.1–1.3s` acoustic pauses on `silencedetect`; never subtract transition overlap from speech gaps or from the closing hold). Assert all measured inter-chapter gaps before proceeding.
+4. **Mix master audio** (`loudnorm=I=-16:TP=-1.5` on VO, calm ambient bed around `~88 BPM` for founder/essay explainers ducked under speech and swelling on the end card; omit bouncy/cartoony pop SFX on beat switches).
 
 ### Stage 3 — Build Bespoke Animated Scenes
 - Drive every beat directly from exact spoken word timestamps (`wordTime(ch, "keyword")`).
@@ -59,12 +61,13 @@ Every visual and audio decision obeys eight non-negotiable rules:
 
 ### Stage 4 — Mandatory Visual QA Before Full Render
 Never encode a full MP4 blind:
-1. Render **6–8 inspection stills** covering every chapter, key mid-action animations (e.g., decision forks, stamps, balances), and the end card.
-2. Visually inspect EVERY still for overlapping text, clipped cards, awkward captions, contrast, and visual variety. Fix every defect before final render.
+1. Render a **3×3 contact sheet** (9 representative frames) spanning every chapter, peak mid-action beats (arrows, stamps, pills, forks), and the end card BEFORE final full-MP4 encode.
+2. Visually inspect the contact sheet (and zoom individual stills if needed) for overlapping arrows/stamps/pills, clipped text, awkward captions, contrast, and visual variety. Fix every defect before encoding.
 
 ### Stage 5 — Encode & Verify Delivery
 - Render 1080p (or 720p for fast web/chat sharing) H.264 `yuv420p` + AAC with `-movflags +faststart`, plus a crisp JPG poster frame.
-- Verify loudness with `ffmpeg -af volumedetect` (`-22` to `-16 dB` mean, peak `< -1.0 dB`) AND verify exact inter-segment gaps on the rendered voice stem.
+- Extract and visually inspect a **final 3×3 contact sheet directly from the encoded MP4** before delivering.
+- Verify loudness with `ffmpeg -af volumedetect` (`-22` to `-16 dB` mean, peak `< -1.0 dB`) AND verify exact `~1.1–1.3s` inter-chapter acoustic pauses on the rendered voice stem via `silencedetect`.
 
 ---
 

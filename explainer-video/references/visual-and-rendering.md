@@ -76,9 +76,10 @@ Both pipelines produce crisp 30fps H.264 MP4s — choose whichever fits the scen
   2. Reuse existing Playwright Chromium via `--browser-executable=<path> --chrome-mode=chrome-for-testing` to skip headless-shell download bugs.
   3. Use `--concurrency=4` (avoids EPIPE crashes), `--crf=20–22` (or `1280x720 -crf 24` for compact web/chat MP4s), and always remux with `ffmpeg -c copy -movflags +faststart`.
 
-### Mandatory Visual QA Before Full Render
-1. Render **6–8 inspection stills** spanning every chapter, peak mid-beat actions (forks, stamps, balance scales), and the end card.
-2. Visually inspect EVERY still before encoding the full MP4. Check: text overlap, clipped boxes, caption legibility, color contrast, and visual diversity across scenes.
+### Mandatory Visual QA Before & After Full Render
+1. **Pre-encode 3×3 contact sheet:** Render a **3×3 contact sheet** (9 representative frames spanning every chapter, peak mid-beat actions such as arrows, stamps, pills, and balance scales, plus the end card) BEFORE starting the full-MP4 encode.
+2. **Inspect and fix early:** Visually inspect the contact sheet (and zoom individual frames if needed) to catch overlapping arrows, stamps, pills, clipped text, awkward captions, or layout repetition. Fix every defect before full render.
+3. **Post-encode MP4 verification:** After encoding the final MP4, extract and visually inspect a **final 3×3 contact sheet directly from the encoded MP4** before delivering.
 
 ---
 

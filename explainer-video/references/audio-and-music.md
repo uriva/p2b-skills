@@ -32,7 +32,7 @@ Using fal.ai's ElevenLabs TTS endpoint returns both the MP3 and exact character-
 - **Endpoint:** `https://fal.run/fal-ai/elevenlabs/tts/turbo-v2.5` (or discover active endpoints via `GET https://api.fal.ai/v1/models?category=text-to-audio`).
 - **Voice:** Calm, grounded, conversational narrator — NOT peppy, hyped, or ad-voice (e.g., `Matilda`, `Jessica`, `Liam`, or `Chris`).
 - **Settings:** `stability: 0.42–0.50` (even, unhurried delivery without exaggerated inflections), `similarity_boost: 0.78`, `speed: 1.0` (natural `1.0x` default; at most `1.03–1.05` only if a voice drags, NEVER `1.15–1.18` speed-ups or rapid-fire delivery; if adjusting in ffmpeg, keep `atempo=1.0`–`1.05`), `timestamps: true`.
-- **Per-chapter generation & caching:** Generate one MP3 per chapter (`ch01.mp3`, `ch02.mp3`, ...) and cache by `(narration, voice, speed)`.
+- **Per-chapter generation & cache invalidation:** Generate one MP3 per chapter (`ch01.mp3`, `ch02.mp3`, ...) and key caches strictly by a hash of `(narration, voice, speed)`. Always invalidate/clear cached TTS clips whenever chapter copy changes so stale audio is never reused.
 
 ---
 
@@ -65,7 +65,7 @@ Why raw-duration scheduling breaks explainers:
    - Render each trimmed clip to 48 kHz stereo WAV (`ffmpeg -ss trimStart -t rawClipDur -af "atempo=...,highpass=f=80"`), then measure `clipDur` with `ffprobe` and rescale word timestamps by `scale = clipDur / rawClipDur`.
 2. **Schedule directly on a master speech clock:**
    - Choose one explicit, uniform inter-chapter speech gap:
-     - Default calm, unhurried conversational pace (~`1.0x` default, NEVER peppy or rushed at `1.15x–1.18x+`): **`TARGET_SPEECH_GAP = 1.05s`** (range `1.00–1.25s`, yielding a clean, consistent `~1.0–1.5s` acoustic pause on `silencedetect` between chapters so every point has room to land).
+     - Default calm, unhurried conversational pace (`1.00x` default, NEVER peppy or rushed at `1.15x–1.18x+`): **`TARGET_SPEECH_GAP = 1.05s`** (range `1.00–1.25s`, yielding clean `~1.1–1.3s` acoustic pauses on `silencedetect` between chapters so every point has room to land).
      - Tight-gap kinetic mode (only if explicitly requested, e.g., `aliceandbot.com`): **`TARGET_SPEECH_GAP = 0.42s`**.
    - Place each clip so true `nextFirstWordStart - prevLastWordEnd === TARGET_SPEECH_GAP` (exact to ±15 ms):
      ```js
@@ -77,15 +77,17 @@ Why raw-duration scheduling breaks explainers:
    - Place visual chapter boundaries mid-gap (`chapterStart = speechStart - gap/2`) — NEVER subtract visual transition frames from `speechStart` or from the final chapter's post-speech hold (`END_CARD_HOLD = 2.6–2.9s` after `lastWordEnd`).
 3. **Assert gaps programmatically before rendering video:**
    - Log every `ch[i] -> ch[i+1]` true speech gap (`nextFirstWordGlobal - prevLastWordGlobal`) and fail the build if any gap deviates outside `[TARGET - 0.08, TARGET + 0.08]`.
-   - Also run `ffmpeg -i vo_norm.wav -af silencedetect=noise=-38dB:d=0.15 -f null -` to confirm zero accidental 1.2s+ dead-air holes inside or between chapters.
+   - Run `ffmpeg -i vo_norm.wav -af silencedetect=noise=-38dB:d=0.15 -f null -` to confirm ~1.1–1.3s inter-chapter acoustic pauses (at `TARGET_SPEECH_GAP = 1.05s`) and zero accidental 1.4s+ dead-air holes inside chapters.
 
 ---
 
-## 4. Background Music, Synced SFX & Loudness
+## 4. Background Music, Minimal/Restrained SFX & Loudness
 
-- **Voiceover normalization:** Mix trimmed VO clips via `adelay` + `amix=normalize=0`, then apply `loudnorm=I=-16:TP=-1.5:LRA=11` so speech stays warm, even, and punchy.
-- **Music bed:**
-  - **Zero-cost crisp option (proven on `aliceandbot.com`):** Synthesize a clean, warm major-key plucked marimba/rhodes arpeggio bed (`C -> Am -> F -> G` at `116–128 BPM`) directly in Node PCM, swelling `1.5x` gently during the end card and fading cleanly to `0`. Zero dull drones, zero licensing issues, exact duration match.
-  - **Studio AI option (`FAL_KEY`):** ElevenLabs Music (`fal-ai/elevenlabs/music`) or Lyria (`fal-ai/lyria2`), prompted for *instrumental only, bright modern minimalist tech explainer groove, warm major key, 112–120 BPM, light plucked guitars/marimba, plenty of midrange space for voiceover*, ducked to `0.10–0.15` under speech and swelling gently on the end card.
-- **Beat-switch SFX:** Subtle filtered air-whoosh + crisp soft pop (`0.18–0.24s`) triggered on real beat transitions (slightly louder on chapter switches, softer on sub-beats) — never spam every animation tick.
+- **Voiceover normalization:** Mix trimmed VO clips via `adelay` + `amix=normalize=0`, then apply `loudnorm=I=-16:TP=-1.5:LRA=11` so speech stays warm, even, and clear.
+- **Music bed (match tone to format):**
+  - **Grounded founder / essay explainers (default):** Pair 1.00x narration with a **calm ambient instrumental bed (~88 BPM)** — warm pads, soft Rhodes/felt piano, or sparse low-energy pulse, ducked cleanly (`0.08–0.13`) under speech, swelling gently during the end card, and fading smoothly to `0`.
+  - **Upbeat kinetic product teasers (only when explicitly appropriate, e.g. `aliceandbot.com`):** Synthesize a bright major-key plucked marimba/rhodes arpeggio bed (`C -> Am -> F -> G` at `116–128 BPM`) directly in Node PCM, or generate via ElevenLabs Music (`fal-ai/elevenlabs/music`) / Lyria (`fal-ai/lyria2`).
+- **Beat-switch SFX:**
+  - **Grounded founder / essay explainers:** **Omit bouncy/cartoony pop SFX** on beat switches — keep SFX minimal or completely absent so the video feels thoughtful and calm rather than like a hype ad.
+  - **Kinetic product teasers:** Subtle filtered air-whoosh + crisp soft pop (`0.18–0.24s`) triggered only on real beat transitions — never spam every animation tick.
 - **Final loudness check:** Run `ffmpeg -i out.mp4 -af volumedetect -f null /dev/null` — target `-20` to `-15 dB` mean, `max_volume < -1.0 dB` (zero clipping).
