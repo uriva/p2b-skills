@@ -372,6 +372,26 @@ Keep these two setups strictly separate:
   the available Prompt2Bot WhatsApp setup tools. After setup, send a test
   WhatsApp message and verify the assistant can receive and reply safely.
 
+### Customer-Facing WhatsApp Business Bots (Meta Cloud API)
+
+When the owner wants to deploy a customer-facing WhatsApp Business bot (auto-reply
+to customers, bookings, support, sales) on a WhatsApp Business number:
+
+- **Default to Prompt2Bot's built-in 1-click official Meta Tech Provider flow:**
+  Direct them to Prompt2Bot's native WhatsApp Business onboarding (`/connect-whatsapp`
+  or the bot dashboard's WhatsApp Business section, or ask Bob in chat at
+  `https://prompt2bot.com/chat`). It uses Meta's official Embedded Signup popup
+  in Desktop Chrome and connects the WABA, webhook, and permanent token
+  automatically without a Meta Developer App or manual server setup.
+- **Never improvise fragile infrastructure:** Do **not** walk an owner through
+  creating a manual Meta Developer App, generating manual permanent System User
+  tokens, or exposing an ephemeral tunnel (`trycloudflare.com`, `ngrok`,
+  `localtunnel`) on a local or sandboxed VM to receive production WhatsApp
+  webhooks.
+- **Opt-in self-hosted exception only:** Discuss manual Meta Cloud API webhook
+  URLs or permanent System User tokens only when the owner explicitly insists on
+  self-hosting or wiring their own existing Meta Developer App.
+
 ## Composio Integrations
 
 Use the built-in `composio` skill to connect and act through external services
