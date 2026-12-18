@@ -1,0 +1,20 @@
+{
+  "name": "@uriva/p2b-checkup-2027",
+  "version": "1.0.0",
+  "repository": "https://github.com/uriva/p2b-skills/tree/main/checkup-2027",
+  "description": "Interactive Israeli end-of-year personal financial checkup for 2027 (based on Shaul Amsterdamski's checkup2027.vercel.app): guides users step-by-step through 20 tasks across tax refunds (Dec 31, 2026 deadline for 2020), Section 46 donation credits, bank fees, pension fee benchmarking, consumer bills/electricity/insurance, and passport winter discounts, with exact calculators and proactive reminders.",
+  "visibility": "public",
+  "skills": {
+    "checkup-2027": "SKILL.md"
+  },
+  "permissions": {
+    "network": {
+      "outbound": []
+    },
+    "filesystem": {
+      "read": [],
+      "write": []
+    },
+    "subprocess": false
+  }
+}
