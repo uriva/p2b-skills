@@ -15,7 +15,7 @@ Community skills for [Prompt2Bot](https://prompt2bot.com) agents, powered by **S
 - `vietnam-tourism/` — Vietnam travel guide covering destinations, itineraries, visas, money, and logistics. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=https%3A%2F%2Fgithub.com%2Furiva%2Fp2b-skills%2Ftree%2Fmain%2Fvietnam-tourism)
 - `sinai-tourism/` — Sinai travel guide for tourists and vacationers. Camps, beaches, border logistics, and travel partner matching. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=https%3A%2F%2Fgithub.com%2Furiva%2Fp2b-skills%2Ftree%2Fmain%2Fsinai-tourism)
 - `scheduling/` — schedule and inspect availability with Calendly, Google Calendar, and Microsoft 365 Calendar. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=tank%3A%40uriva%2Fp2b-scheduling)
-- `gmail/` — read, search, and send Gmail messages. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=tank%3A%40uriva%2Fp2b-gmail)
+- `gmail/` — send, reply in-thread, and draft Gmail messages. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=tank%3A%40uriva%2Fp2b-gmail)
 - `google-docs/` — interact with Google Docs and Google Sheets. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=tank%3A%40uriva%2Fp2b-google-docs)
 - `google-drive/` — search and list Google Drive files. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=tank%3A%40uriva%2Fp2b-google-drive)
 - `github/` — read and edit GitHub repositories through the GitHub REST API. [Launch Agent →](https://prompt2bot.com/talk-to-skill?url=tank%3A%40uriva%2Fp2b-github)

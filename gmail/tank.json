@@ -1,8 +1,8 @@
 {
   "name": "@uriva/p2b-gmail",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "repository": "https://github.com/uriva/p2b-skills/tree/main/gmail",
-  "description": "Google Gmail utils using safescript.",
+  "description": "Google Gmail send, reply-in-thread, and draft tools using safescript.",
   "visibility": "public",
   "skills": {
     "gmail": "SKILL.md"
