@@ -1,8 +1,8 @@
 {
   "name": "@uriva/p2b-explainer-video",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "repository": "https://github.com/uriva/p2b-skills/tree/main/explainer-video",
-  "description": "Turn any blog post, essay, product idea, or manifesto into a crisp 45-90s animated explainer video with bespoke per-beat kinetic whiteboard or real-UI visual storytelling (zero cookie-cutter templates), script-first 5-beat conversational arc deferring technical details to the end, trimmed speech-bound audio pacing with uniform chapter gaps, calm ambient music with minimal/no hype SFX, 3x3 contact-sheet QA, and a dedicated brand end card.",
+  "description": "Turn any blog post, essay, product idea, or manifesto into a calm, unhurried 65-95s animated explainer video with curious, developing spoken narration (no staccato fragments), bespoke per-beat kinetic whiteboard or real-UI visual storytelling where visuals and multi-pill captions follow speech, trimmed speech-bound audio pacing with uniform chapter gaps, calm ambient music with minimal/no hype SFX, 3x3 contact-sheet QA, and a dedicated brand end card.",
   "visibility": "public",
   "skills": {
     "p2b-explainer-video": "SKILL.md"

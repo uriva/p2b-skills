@@ -4,7 +4,7 @@
 
 NEVER build an explainer by feeding strings into a shared library of generic diagram templates (`sketch-trio`, `sketch-block`, `sketch-beam`, `sketch-arc`, `sketch-flip`, or swapping text inside identical boxes across posts) and never default every post to the same dark feathered AI-image template.
 
-Every 3–6 second beat MUST have its own **story-specific visual prop, physical metaphor, or real UI interaction** that dramatizes the exact sentence being spoken:
+Every visual beat (typically evolving every 5–8 seconds, never chopping a sentence to force a 4s swap) MUST have its own **story-specific visual prop, physical metaphor, or real UI interaction** that dramatizes the developing thought being spoken:
 - False choice / tradeoff → literal tilting seesaw balancing two hand-drawn cards.
 - Spam flood vs locked inbox → swarming envelopes slamming into a bolted inbox door.
 - Ad monopoly rent → cash bills flying into a giant tollbooth gatekeeper.
@@ -56,7 +56,7 @@ Only use AI-generated illustrations when bespoke art adds emotion that kinetic S
 
 ## 4. Captions & Dedicated End Card
 
-- **Captions:** Split sentences at punctuation or balanced character halves (`≤58` chars), rebalance 1–2 word orphan tails with the preceding chunk, place in a dedicated bottom safe zone (`bottom: 28–36px`) that never collides with stage artwork, and clamp `captions[i].end <= captions[i+1].start - 0.025`.
+- **Captions (follow speech — never chop narration to fit one pill):** Split flowing sentences across **2–3 sequential pills** (`≤58` chars each) at natural commas, clauses, or balanced character halves; rebalance 1–2 word orphan tails with the preceding chunk, place in a dedicated bottom safe zone (`bottom: 28–36px`) that never collides with stage artwork, and clamp `captions[i].end <= captions[i+1].start - 0.025`. Let the visual scene evolve smoothly in place across a developing multi-clause sentence rather than cutting mid-thought.
 - **Dedicated End Card (`~2.5–2.9s`):** After the final spoken word finishes plus a clean breathing beat, spring in a full-screen closing lockup: brand emblem/wordmark, crisp one-line takeaway, URL pill, and subtle expanding glow/sparkle while the music bed swells gently and fades out.
 
 ---
