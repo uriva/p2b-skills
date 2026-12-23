@@ -62,39 +62,28 @@ Define a rich primary brand color field (`--lp-field`) with radial spotlight dep
 
 > Never add rotated sideways (`writing-mode: vertical-rl`) edge text that forces readers to tilt their head, and never auto-cycle hero copy or colors on a `setInterval` timer (mode switches should be click-only).
 
-## 3. Glowing Dark Pill CTA & Frosted Secondary Pill
+## 3. Flat Non-Metallic Pill CTAs
 
-Keep both pills at `height: 48px; min-height: 48px; white-space: nowrap;` and give their parent enough width (`max-w-xl`) so button labels never wrap on desktop:
+Use flat, matte, non-metallic pills with `height: 48px; min-height: 48px; white-space: nowrap;` — no glossy `::after` underglow sheen, no metallic inset rings, and no right arrows (`→` / `&rarr;` / arrow icons) on buttons:
 
 ```css
-.lp-glow-pill {
-  position: relative;
+.lp-primary-pill {
   background: #0a0a0c;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 12px 32px -8px rgba(10, 10, 12, 0.65);
-  overflow: hidden;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.lp-glow-pill::after {
-  content: "";
-  position: absolute;
-  left: 14%;
-  right: 14%;
-  bottom: -10px;
-  height: 18px;
-  background: radial-gradient(ellipse at center, var(--lp-accent-bright) 0%, var(--lp-accent) 55%, transparent 80%);
-  filter: blur(8px);
-  opacity: 0.85;
-  pointer-events: none;
+.lp-primary-pill:hover {
+  background: #1a1a20;
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
-.lp-ghost-pill {
-  background: rgba(10, 10, 12, 0.24);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.32);
+.lp-secondary-pill {
+  background: rgba(10, 10, 12, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.34);
   color: #ffffff;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 ```
 
