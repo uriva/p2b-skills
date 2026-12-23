@@ -18,15 +18,11 @@ Build distinctive, editorial, high-craft product landing pages (inspired by the 
 3. **Typography Does the Heavy Lifting.** Pair **Archivo (700–900)** uppercase condensed display type (`line-height: 0.88`, tight negative tracking `-0.025em`) for the hero headline and monumental footer watermark with **Hanken Grotesk (300–700)** (`letter-spacing: -0.03em`) for crisp editorial manifesto beats, section headers, and UI copy. Keep existing app/script fonts (such as `Heebo` for Hebrew or `JetBrains Mono` for code) loaded alongside them.
 4. **Full-Bleed Color-Field Hero (`100svh`) + Bespoke Dithered Canvas.**
    - Open with a full-viewport saturated brand color field layered with radial depth and a subtle SVG `fractalNoise` film-grain overlay.
-   - Frame the viewport with a minimalist transparent top nav bar (clean left-to-right navigation without a redundant centered logo in the top middle when the hero already announces the brand), a vertical rotated edge rail label (`writing-mode: vertical-rl; transform: rotate(180deg)`) on desktop, and a bottom-right interactive mode/scene switcher (`• Mode A / Mode B / Mode C`) that subtly shifts the hero color field, copy, and canvas accent.
+   - Frame the viewport with a minimalist transparent top nav bar (clean left-to-right navigation without a redundant centered logo in the top middle when the hero already announces the brand) and a bottom-right **user-controlled** interactive mode/scene switcher (`• Mode A / Mode B / Mode C`) that shifts the hero color field, copy, and canvas accent **only on click** — never auto-cycle hero copy or colors on a timer, and never place rotated sideways (`vertical-rl`) text that forces readers to tilt their head.
    - Render a **bespoke 4×4 Bayer-dithered pixel-dissolving `<canvas>` motif** tailored to the product (e.g., silhouette, 35mm camera, bot bust, signal relay) with gentle pointer parallax and `prefers-reduced-motion` support. Zero external raster dependencies.
    - Use a **glowing dark pill primary CTA** (deep surface-black pill with a blurred brand-colored bottom rim bloom on hover) paired with a frosted glass secondary pill. Always set `white-space: nowrap` and consistent `48px` height so CTA labels never wrap onto two lines.
-5. **Cinematic 3-Beat Typographic Manifesto on Deep Dark.**
-   - Transition immediately from the saturated hero into a pure dark (`#0a0a0c`) manifesto with generous vertical breathing room:
-     - **Beat 1:** High-contrast headline split by a small glowing dotted orb (`.orb`) with bright vs. muted word contrast.
-     - **Beat 2:** Three-line thesis where the core phrase is circled by a hand-drawn animated SVG oval (`stroke-dasharray` draw-in) with generous padding so the stroke clears descenders.
-     - **Beat 3:** Asymmetric two-column split statement separated by a hairline brand-tinted vertical rule.
-   - Close the manifesto with a **luminous curved horizon arc** (radial brand glow rising behind a curved dark mask) that bridges cleanly into the live product preview or feature showcase.
+5. **Go Straight From Hero Into Real Product Proof.**
+   - Do NOT insert a generic filler manifesto screen with a floating dotted orb and hand-drawn circled word between the hero and the product. Transition directly from the full-bleed color-field hero into live product value (live preview, interactive showcase, tonight's events, or real feature pillars).
 6. **Full-Bleed Expanding Vertical Pillar Columns.**
    - Present the product's core capabilities as tall, full-bleed dark-tinted columns separated by `1px` hairline vertical rules (`rgba(255,255,255,0.10)`), layered with halftone dot matrix texture, film grain, oversized `01`–`04` indices, icons, concise copy, and smooth desktop flex-expand on hover (`flex: 1` → `flex: 1.35`).
 7. **Monumental Torn-Edge Editorial Footer.**
@@ -41,7 +37,7 @@ Build distinctive, editorial, high-craft product landing pages (inspired by the 
 
 1. **Discover & Lock Invariants:** Read repo `AGENTS.md`, tests, routes, and existing palette/brand tokens. Identify the product's authentic color field, interactive hero/body widgets to preserve, and custom motif for the dithered `<canvas>`.
 2. **Typography & Design System CSS:** Add `Archivo` + `Hanken Grotesk` to `index.html` and author the scoped landing CSS module using the product's brand tokens.
-3. **Hero Canvas & Page Composition:** Implement the Bayer-dithered `<canvas>` motif and rebuild the landing page (Hero → Manifesto → Horizon → Live Product Section → Full-Bleed Pillars → Harmonized Secondary Sections → Monumental Footer).
+3. **Hero Canvas & Page Composition:** Implement the hero visual (iconic brand art or Bayer-dithered `<canvas>` motif) and rebuild the landing page (Hero → Live Product Proof → Full-Bleed Pillars → Harmonized Secondary Sections → Monumental Footer).
 4. **Automated Checks:** Run formatter, linter, typechecker, test suite, and full client + SSR build. Confirm zero em/en dashes and zero design-system test regressions.
 5. **Visual QA Loop:** Serve the built bundle locally, capture desktop (`1440×900`) and mobile (`390×844`) screenshots, visually inspect them, fix any overlap or wrapping defects, and re-verify.
 

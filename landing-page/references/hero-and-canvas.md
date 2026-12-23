@@ -58,13 +58,9 @@ Define a rich primary brand color field (`--lp-field`) with radial spotlight dep
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   background-size: 220px 220px;
 }
-
-.lp-rail {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  letter-spacing: 0.04em;
-}
 ```
+
+> Never add rotated sideways (`writing-mode: vertical-rl`) edge text that forces readers to tilt their head, and never auto-cycle hero copy or colors on a `setInterval` timer (mode switches should be click-only).
 
 ## 3. Glowing Dark Pill CTA & Frosted Secondary Pill
 
