@@ -28,7 +28,11 @@ Build distinctive, editorial, high-craft product landing pages (inspired by the 
 7. **Monumental Torn-Edge Editorial Footer.**
    - Open the footer with a crisp jagged/torn-edge SVG ridge, a bold left-aligned tagline + flat primary CTA (no right arrow), structured 3-column navigation preserving all product/legal routes, accessible copyright contrast, and a giant condensed halftone-horizon brand watermark rising across the bottom.
 8. **Clean Copy, Zero AI Tells, Zero Em/En Dashes.** Write tight, direct, concrete product copy. Never use em dashes (`—`) or en dashes (`–`), fake testimonials, or generic SaaS buzzwords.
-9. **Keep CSS & SSR Clean.** Import the dedicated landing stylesheet from the main CSS entry (e.g., `@import "./styles/landing.css";`) rather than from a `.tsx` file when Deno tests import TSX modules directly. Guard all `window` / `document` / `matchMedia` / `requestAnimationFrame` usage for SSR prerendering.
+9. **Zero FOUC (Flash of Unstyled Content) & Clean SSR.**
+   - Always import the landing stylesheet from the **main entry stylesheet or entry module** (e.g. `@import "./styles/landing.css";` in `index.css` / `app.css` or `import "./landing.css";` in `entry.tsx`), NEVER solely inside a `lazy()` route component — otherwise prerendered HTML paints completely unstyled until JS downloads the lazy CSS chunk.
+   - Inline minimal critical hero background/color styles in `index.html` and `<link rel="preload" as="font" ...>` any self-hosted hero display `.woff2` fonts.
+   - If `index.html` contains a static SSR boot splash (`.ssr-shell`), style it to match the actual hero color field and typography so first paint never flashes bare unstyled text.
+   - Guard all `window` / `document` / `matchMedia` / `requestAnimationFrame` usage for SSR prerendering.
 10. **Mandatory Desktop + Mobile Visual QA Before Finishing.** Never ship blind. Build the production bundle, serve it locally, capture headless Chromium screenshots at desktop (`1440×900` across hero, manifesto, pillars, and footer) and mobile (`390×844`), inspect every image visually, and fix any button wrapping, canvas/text collision, oval clipping, or contrast issues before declaring done.
 
 ---
