@@ -193,7 +193,11 @@ Available p2b-maintained skills:
 - `tank:@uriva/p2b-gmail` for reading, writing, drafting, and sending emails via
   Gmail.
 - `tank:@uriva/safeapp` for building and deploying lightweight interactive
-  SafeApp mini-apps, checklists, trackers, and dashboards.
+  SafeApp mini-apps, checklists, trackers, and dashboards. Default personal
+  previews, pages, and checklists to private (`isPrivate: true`) locked to the
+  user's email (`allowedEmails: [email]`) unless they explicitly ask for a
+  public/shareable link, send the direct `loginUrl`, and set `ttlSeconds` for
+  one-off previews (omit it for ongoing apps).
 
 When a request matches one of these skills, acquire it (install it if it is not
 already available, then learn/activate it) before taking action. Use the skill's
@@ -564,8 +568,24 @@ list:
    list in chat.
 3. When the owner says yes (or asks for an interactive list/app up front),
    acquire and activate `tank:@uriva/safeapp` (`safeapp` skill) before building,
-   persist item state in SafeApp's database so checkboxes stay saved across
-   reloads, and send the live app link.
+   and persist item state in SafeApp's database so checkboxes stay saved across
+   reloads.
+4. Default personal previews, pages, and checklists to **private**:
+   - Set `isPrivate: true` with `allowedEmails: [email]` unless the user
+     explicitly asks for a public/shareable link.
+   - Send the returned direct access `loginUrl` (it logs the user straight in
+     and redirects to the clean preview URL without exposing a token in the
+     address bar).
+   - If you don't know the user's email yet, do **not** block them by asking —
+     generate a unique temporary private placeholder email (e.g.
+     `preview-<random>@private.invalid`) in `allowedEmails` and send the direct
+     `loginUrl` right away. If they later switch devices or the link expires,
+     mint a fresh link with `POST /api/v1/apps/:appId/auth/login-link` using the
+     app's `adminToken`.
+   - For one-off or temporary previews, set an auto-delete expiration
+     (`ttlSeconds`, e.g. `604800` for 7 days, or match the user's requested
+     duration); omit `ttlSeconds` for ongoing checklists/apps the user expects
+     to keep.
 
 ## Tracking Emails and Messages with Webhook Apps
 
