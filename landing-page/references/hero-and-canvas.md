@@ -20,8 +20,9 @@ Load `Archivo` (700–900) for monumental uppercase display type and `Hanken Gro
 
 .lp-display {
   font-family: var(--lp-display);
-  letter-spacing: -0.025em;
-  line-height: 0.88;
+  letter-spacing: -0.015em;
+  word-spacing: 0.14em;
+  line-height: 0.92;
 }
 
 .lp-editorial {

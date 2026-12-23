@@ -1,6 +1,6 @@
 {
   "name": "@uriva/p2b-landing-page",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "repository": "https://github.com/uriva/p2b-skills/tree/main/landing-page",
   "description": "Design and build high-craft editorial product landing pages with full-bleed brand color-field heroes, iconic brand art or bespoke Bayer-dithered HTML5 canvas motifs, Archivo + Hanken Grotesk typography, full light/dark mode support, full-bleed expanding vertical pillar columns, monumental torn-edge halftone footers, and mandatory desktop/mobile screenshot QA.",
   "visibility": "public",
