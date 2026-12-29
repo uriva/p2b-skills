@@ -11,11 +11,15 @@ Silently monitor busy WhatsApp groups you are already in (school classes, family
 
 1. **Never attach the owner's personal WhatsApp as a chatbot channel:** Do **NOT** call `connect_supergreen` or `setup_supergreen_account` for the owner's personal WhatsApp number. Attaching a personal number as a bot channel routes private 1:1 DMs into the agent loop and risks replying to friends or groups from the owner's phone.
 2. **Strictly read-only on Supergreen:** Never send messages or replies via the owner's personal Supergreen token (`/sendMessage` is forbidden in this workflow). Every summary, urgent ping, and task update goes **only** to the owner's private 1:1 chat with Mentat (or their own Google Sheet/calendar if requested).
-3. **Strict group allowlist:** Filter all incoming Supergreen webhook payloads inside Safescript to the exact WhatsApp group IDs the owner selected. Ignore all personal 1:1 DMs and all unselected groups immediately at zero LLM cost.
+3. **Strict group allowlist & noise suppression (CRITICAL — never burn runs on chatter):** Filter all incoming Supergreen webhook payloads inside Safescript to the exact WhatsApp group IDs the owner selected. Ignore all personal 1:1 DMs, unselected groups, empty/media-only/emoji-only/reaction messages, and casual banter at zero LLM cost. **Never call `notifyMe` unconditionally on every group message** — default to a scheduled daily summary plus `decisionModel`-gated urgent alerts only.
 
 ## Setup Flow
 
-Guide the owner step by step in plain, non-technical language:
+Guide the owner step by step in plain, non-technical language. On your very first welcome reply, do **NOT** call `list_connected_socials` or `learn_skill("social_media_im")` yet — first greet them, explain the two ways this works in 2 short lines, and ask which one they want with quick-reply buttons:
+- **Private summaries (free, read-only):** Link your WhatsApp once so Mentat silently reads only the groups you pick and sends private daily summaries here (never posts in the group).
+- **Bot inside the group:** Add a separate bot number into the group so Mentat can participate directly.
+
+Once they pick private read-only tracking:
 
 1. **Connect their WhatsApp directly in chat (no website visit needed):**
    - Ask briefly whether they have a laptop/second screen nearby to scan a live QR code (most reliable) or only have their phone right now for an 8-character pairing code.
@@ -27,13 +31,14 @@ Guide the owner step by step in plain, non-technical language:
    - Check `https://api.supergreen.cc/llms.txt` if you need exact request/response fields.
    - Run a one-off `safescript/run_safescript` script calling `https://api.supergreen.cc/getGroups` (or `/listChats`) to fetch their group names and IDs.
    - Show a numbered list of groups and ask which ones they want tracked, plus their timezone and preferred summary time (for example, 8:00 PM daily).
-3. **Create the Safescript webhook listener & subscribe on Supergreen:**
+3. **Create a noise-filtered Safescript webhook listener & subscribe on Supergreen:**
    - Use `safescript/create_webhook_app` to deploy a dedicated Safescript webhook app that:
      - Checks the incoming group/chat ID against the owner's exact allowlist and returns early for everything else (0 LLM runs for non-selected chats and personal DMs).
-     - Uses `decisionModel` (or deterministic checks) to ignore casual banter/reactions and identify concrete action items, dates, deadlines, or urgent items.
-     - Surfaces urgent items via `notifyMe` (or logs structured items cleanly so routine group chatter does not burn agent turns).
+     - Immediately returns early at 0 LLM cost for reactions, empty texts, pure emoji messages, or trivial acknowledgments (`text.trim().length < 6`).
+     - Uses `decisionModel` (low cost: 20 checks = 1 run) to check whether the message contains a concrete task, deadline, schedule change, or truly urgent item matching the owner's criteria — **never** calling `notifyMe` on routine chat messages!
+     - Only calls `notifyMe` when `decisionModel` returns true (or an explicit owner keyword matches), while relying on the scheduled daily summary (which fetches recent group history via `api.supergreen.cc` once per day) for routine recaps so noisy groups never burn through the owner's run quota.
    - Register the webhook app's URL with Supergreen via `POST https://api.supergreen.cc/addWebhook` using `safescript/run_safescript` (per `https://api.supergreen.cc/llms.txt`).
-   - Verify the subscription is active and confirm with the owner which groups are now being watched.
+   - Verify the subscription is active, schedule the owner's daily/weekly summary task in their timezone, and confirm with the owner which groups are now being watched.
 
 ## Tracking, Memory & Private Summaries
 
